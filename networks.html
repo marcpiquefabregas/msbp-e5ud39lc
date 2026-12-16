@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>The connectome as a graph</title>
+<meta name="claude:search" content="Interactive graph theory on the real human connectome (62 cortical regions from the HCP-1065 tractography atlas): hubs, centralities, modules, small-world structure, rich club, Laplacian eigenmodes and robustness to random failure and targeted attack, with the mathematics behind each measure.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 30 30%22%3E%3Crect width=%2230%22 height=%2230%22 rx=%227%22 fill=%22%230b1220%22/%3E%3Ccircle cx=%229%22 cy=%2211%22 r=%223%22 fill=%22%23ffc857%22/%3E%3Ccircle cx=%2220%22 cy=%229%22 r=%222.6%22 fill=%22%234fd1e8%22/%3E%3Ccircle cx=%2221%22 cy=%2220%22 r=%223%22 fill=%22%23ff7a9c%22/%3E%3Ccircle cx=%2210%22 cy=%2220%22 r=%222.4%22 fill=%22%234fd1e8%22/%3E%3C/svg%3E">
+<script src="js/palette.js"></script>
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<style>
+.viewer{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}
+@media(max-width:1000px){.viewer{grid-template-columns:minmax(0,1fr)}}
+.g3{height:min(70vh,620px);min-height:380px;cursor:grab;touch-action:none}
+@media(max-width:700px){.g3{height:min(64svh,560px);min-height:400px}}
+.g3 .views{position:absolute;right:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;z-index:2}
+.g3 .views button{min-height:36px;padding:4px 10px;font-size:13px;background:color-mix(in srgb,var(--card) 85%,transparent)}
+.ld{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:14px}
+.panel{display:grid;gap:14px}.panel .card{padding:18px}.panel h3{font-size:19px;margin-bottom:8px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{min-height:38px;padding:4px 11px;font-size:14px}
+.cbar{height:10px;border-radius:5px;margin:8px 0 4px}
+.cbl{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+#ninfo .nm{font:500 24px var(--head);color:var(--ink);margin-bottom:4px}
+#ninfo ul{margin:6px 0 0;padding-left:18px;font-size:15px}
+.mdef{overflow-x:auto}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.stats b{display:block;font:500 26px var(--head);color:var(--ink);font-variant-numeric:tabular-nums}
+.stats span{font-size:13px;color:var(--mute)}
+@media(max-width:800px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}}
+.refs{font-size:14px;color:var(--ink2);padding-left:20px}.refs li{margin-bottom:6px}
+</style>
+</head>
+<body>
+<section class="chero"><div class="wrap">
+  <p class="scale">Rung 5 · the human connectome as a mathematical object · 62 cortical regions, 440 connections</p>
+  <h1>The connectome as a graph</h1>
+  <p class="lead">Replace every cortical region with a node and every bundle of axons with a weighted edge, and the brain becomes a graph \(G=(V,E,W)\). Graph theory then answers questions anatomy alone cannot: which regions are hubs, how the network splits into modules, how far signals must travel, and how much damage it can absorb before it falls apart.</p>
+  <nav class="toc" aria-label="On this page"><a href="#measures">Hubs and centrality</a><a href="#modules">Modules, small worlds, rich club</a><a href="#harmonics">Connectome harmonics</a><a href="#robust">Robustness and attack</a></nav>
+</div></section>
+
+<section class="band" id="measures"><div class="wrap">
+  <p class="kick reveal"><b>1</b>Measuring a network</p>
+  <h2 class="reveal">Who is a hub depends on what you ask</h2>
+  <p class="reveal">The network below is built from the same population atlas as the tractography chapter: 10,403 streamlines averaged over 1,065 adults (Yeh, 2022), with each end assigned to one of 62 cortical regions of the Desikan–Killiany–Tourville atlas. The weight \(w_{ij}\) is the number of streamlines joining regions \(i\) and \(j\). Pick a measure: node colour and size show its value, and the definition appears beside it. Tap a region to see its connections.</p>
+  <div class="viewer reveal" style="margin-top:22px">
+    <div>
+      <div class="stage g3" id="g3"><div class="ld" id="ld">Loading the connectome…</div><div class="views" role="group" aria-label="Camera views"><button type="button" data-v="O">Oblique</button><button type="button" data-v="S">Top</button><button type="button" data-v="L">Left</button><button type="button" data-v="A">Front</button></div></div>
+      <p class="small">Drag to rotate, pinch or scroll to zoom. Edges are drawn with opacity proportional to \(\sqrt{w_{ij}}\). One region, the right transverse temporal gyrus, receives no streamline endpoints in this atlas and stays isolated.</p>
+    </div>
+    <div class="panel">
+      <div class="card"><h3>Measure</h3><div class="seg" id="mseg" role="group" aria-label="Network measure"></div>
+        <div class="cbar" id="cbar"></div><div class="cbl"><span id="cblo">low</span><span id="cbhi">high</span></div>
+        <div class="mdef" id="mdef"></div><p class="small" id="mtxt" style="margin:0"></p></div>
+      <div class="card" id="ninfo"><p class="small" style="margin:0">Tap a region in the 3D view or in the matrix.</p></div>
+    </div>
+  </div>
+  <div class="grid2" style="margin-top:28px">
+    <div class="reveal"><h3>Top regions for this measure</h3><table><thead><tr><th>#</th><th>Region</th><th>Value</th></tr></thead><tbody id="hubs"></tbody></table>
+      <p class="small">Different centralities disagree because they model different traffic: strength counts direct wiring, betweenness counts shortest routes that pass through a node, eigenvector centrality rewards being wired to other well-wired nodes, and efficiency measures how close a region is to everyone else.</p></div>
+    <div class="reveal"><div class="stage"><canvas id="adj" aria-label="Adjacency matrix of the 62-region connectome ordered by module, with module blocks outlined"></canvas></div>
+      <p class="small">Adjacency matrix, rows and columns ordered by module (outlined) and hemisphere. Colour is \(\log w_{ij}\). The dense diagonal blocks are the modules found in section 2. Tap a cell to select its row.</p></div>
+  </div>
+  <details class="deep reveal"><summary>Go deeper: distances, efficiency and why path length fails on broken graphs</summary><div>
+    <p>To speak of distance we turn weights into lengths. The usual choice treats strong connections as short, \(\ell_{ij}=1/w_{ij}\), and defines \(d_{ij}\) as the length of the shortest path, computed here with the Floyd–Warshall recursion</p>
+    <div class="eq">$$d^{(k)}_{ij}=\min\big(d^{(k-1)}_{ij},\;d^{(k-1)}_{ik}+d^{(k-1)}_{kj}\big),\qquad O(N^3).$$</div>
+    <p>The characteristic path length \(L=\langle d_{ij}\rangle\) diverges as soon as one node is cut off, so Latora and Marchiori (2001) introduced the global efficiency, the mean of inverse distances, which simply loses the contribution of unreachable pairs:</p>
+    <div class="eq">$$\begin{gathered}E_{\text{glob}}=\frac{1}{N(N-1)}\sum_{i\neq j}\frac{1}{d_{ij}}\\ 0\le E_{\text{glob}}\le 1\ \text{(binary graphs)}\end{gathered}$$</div>
+    <p>That property is why efficiency, not path length, is the standard measure of damage in lesion studies (next chapter). Betweenness uses Brandes' (2001) algorithm: one Dijkstra search per source, then dependencies \(\delta_s(v)=\sum_{w:v\in P_s(w)}\frac{\sigma_{sv}}{\sigma_{sw}}(1+\delta_s(w))\) accumulated backwards, \(O(NE+N^2\log N)\) in total.</p>
+  </div></details>
+</div></section>
+
+<section class="band alt" id="modules"><div class="wrap">
+  <p class="kick reveal"><b>2</b>Mesoscale structure</p>
+  <h2 class="reveal">Modules, small worlds and a rich club</h2>
+  <div class="grid2">
+    <div class="reveal">
+      <p>A module is a set of nodes more densely connected to each other than expected by chance. Newman's modularity compares the weight inside modules with a null model that keeps every node's strength \(s_i\):</p>
+      <div class="eq">$$Q=\frac{1}{2m}\sum_{i,j}\Big(w_{ij}-\frac{s_i s_j}{2m}\Big)\,\delta(c_i,c_j),\qquad 2m=\sum_i s_i .$$</div>
+      <p>Maximising \(Q\) is NP-hard; the Louvain method (Blondel et al., 2008) moves one node at a time to the neighbouring module with the largest gain, then collapses modules into super-nodes and repeats. On this connectome it finds a bilateral <b>medial module</b> (cingulate, precuneus, medial frontal and parahippocampal cortex), a <b>visual module</b>, and lateral frontal, parietal and temporal modules that stay within one hemisphere.</p>
+      <p>Now destroy the structure on purpose. Degree-preserving rewiring (Maslov and Sneppen, 2002) swaps the ends of random pairs of edges, \((a,b),(c,d)\to(a,d),(c,b)\), so every region keeps its number of connections while everything else is randomised.</p>
+      <div class="ctl"><label for="rw"><span>Swaps per connection</span><input type="range" id="rw" min="0" max="12" step="1" value="0"><output for="rw"></output></label></div>
+      <div class="stats" id="mstats"></div>
+      <p class="small" id="swtxt"></p>
+    </div>
+    <div class="reveal">
+      <div class="stage"><canvas id="radj" aria-label="Adjacency matrix after degree-preserving rewiring, in the original module order"></canvas></div>
+      <p class="small">The same matrix in the original module order. As swaps accumulate, the diagonal blocks dissolve: modularity is a property of who connects to whom, not of how many connections each node has.</p>
+      <div class="stage" style="margin-top:12px"><canvas id="swp" aria-label="Clustering, path length and modularity versus the amount of rewiring"></canvas></div>
+    </div>
+  </div>
+  <div class="grid2" style="margin-top:34px">
+    <div class="reveal">
+      <h3>The rich club</h3>
+      <p>Hubs could avoid each other or seek each other out. The rich-club coefficient measures the density of connections among the nodes with degree above \(k\), and normalising by degree-preserving random graphs removes the trivial tendency of hubs to meet (Colizza et al., 2006):</p>
+      <div class="eq">$$\phi(k)=\frac{2E_{>k}}{N_{>k}(N_{>k}-1)},\qquad \phi_{\text{norm}}(k)=\frac{\phi(k)}{\langle\phi_{\text{rand}}(k)\rangle}.$$</div>
+      <p>\(\phi_{\text{norm}}>1\) at high \(k\) means the most connected regions form a tightly interlinked core, as van den Heuvel and Sporns (2011) found in individual tractography. Hubs and their links are metabolically expensive and, as the next chapter shows, a vulnerable point.</p>
+      <p class="readout" id="rctxt"></p>
+    </div>
+    <div class="reveal"><div class="stage"><canvas id="rc" aria-label="Normalised rich-club coefficient as a function of degree"></canvas></div><p class="small">Blue: \(\phi(k)\) of the connectome. Grey: mean of 40 rewired graphs. Orange: the ratio \(\phi_{\text{norm}}\), dashed line at 1.</p></div>
+  </div>
+  <details class="deep reveal"><summary>Go deeper: the Louvain gain, the resolution limit and how small is "small world"</summary><div>
+    <p>Moving an isolated node \(i\) into module \(C\) changes modularity by</p>
+    <div class="eq">$$\Delta Q=\frac{s_{i,\text{in}}}{m}-\frac{\Sigma_{\text{tot}}\,s_i}{2m^2},$$</div>
+    <p>where \(s_{i,\text{in}}\) is the weight from \(i\) into \(C\) and \(\Sigma_{\text{tot}}\) the total strength of \(C\). Only local quantities appear, which is why Louvain runs in near-linear time. Modularity has a <b>resolution limit</b> (Fortunato and Barthélemy, 2007): two genuine modules joined by a single edge are merged whenever their internal weight is below about \(\sqrt{2m}\), so a module partition is a description at one scale, not a ground truth.</p>
+    <p>Watts and Strogatz (1998) called a network small-world when it is as clustered as a lattice but has paths as short as a random graph. The index \(\sigma=(C/C_{\text{rand}})/(L/L_{\text{rand}})\) compares binary clustering and path length with degree-preserving nulls. Here \(\sigma\) is only slightly above 1: at 62 regions the graph is already 23% dense, so even random graphs have short paths and high clustering. Small-worldness is much clearer at finer parcellations and sparser thresholds, a reminder that graph measures depend on how the nodes are drawn.</p>
+  </div></details>
+</div></section>
+
+<section class="band" id="harmonics"><div class="wrap">
+  <p class="kick reveal"><b>3</b>Spectral graph theory</p>
+  <h2 class="reveal">The connectome has its own vibration modes</h2>
+  <div class="grid2">
+    <div class="reveal">
+      <p>A drum has standing waves set by its shape. A network has them too, set by its wiring: the eigenvectors of the graph Laplacian. With strength matrix \(S=\mathrm{diag}(s_i)\), the normalised Laplacian is</p>
+      <div class="eq">$$\begin{gathered}\mathcal L=I-S^{-1/2}WS^{-1/2},\qquad \mathcal L\,\mathbf u_k=\lambda_k\mathbf u_k\\ 0=\lambda_0\le\lambda_1\le\dots\le\lambda_{N-1}\le 2\end{gathered}$$</div>
+      <p>Small \(\lambda_k\) means a smooth pattern, one that changes little across strong connections, because</p>
+      <div class="eq">$$\mathbf x^{\top}\!\mathcal L\,\mathbf x=\tfrac12\sum_{i,j}w_{ij}\Big(\tfrac{x_i}{\sqrt{s_i}}-\tfrac{x_j}{\sqrt{s_j}}\Big)^{2}\ge 0 .$$</div>
+      <p>Atasoy, Donnelly and Pearson (2016) called these patterns connectome harmonics and showed that resting-state networks resemble combinations of the first few. Any activity pattern can be written as \(\mathbf x=\sum_k\hat x_k\mathbf u_k\), and diffusion on the network, \(\dot{\mathbf x}=-\mathcal L\mathbf x\), damps each mode as \(e^{-\lambda_k t}\): smooth modes survive longest. That is why misfolded proteins in the <a href="disease.html#spread">disease chapter</a> settle into low-order patterns.</p>
+      <div class="ctl"><label for="hk"><span>Mode \(k\)</span><input type="range" id="hk" min="1" max="20" step="1" value="1"><output for="hk"></output></label></div>
+      <p class="readout" id="htxt"></p>
+    </div>
+    <div class="reveal">
+      <div class="two"><div class="stage"><canvas id="hax" aria-label="Top view of the selected connectome harmonic"></canvas></div><div class="stage"><canvas id="hsg" aria-label="Side view of the selected connectome harmonic"></canvas></div></div>
+      <div class="cbar" id="hbar"></div><div class="cbl"><span>negative</span><span>0</span><span>positive</span></div>
+      <div class="stage" style="margin-top:12px"><canvas id="hsp" aria-label="Eigenvalue spectrum of the normalised Laplacian with the selected mode marked"></canvas></div>
+    </div>
+  </div>
+  <details class="deep reveal"><summary>Go deeper: what the spectrum knows about the graph</summary><div>
+    <div class="thm"><b>Theorem (zero modes).</b> The multiplicity of the eigenvalue 0 of \(\mathcal L\) equals the number of connected components.</div>
+    <p class="proof">If \(\mathcal L\mathbf x=0\) then \(\mathbf x^\top\mathcal L\mathbf x=0\), so every term \(w_{ij}(x_i/\sqrt{s_i}-x_j/\sqrt{s_j})^2\) vanishes and \(x_i/\sqrt{s_i}\) is constant along every edge, hence on each component. Each component gives one independent such vector and no others exist.</p>
+    <div class="thm"><b>Cheeger inequality.</b> With conductance \(h_G=\min_{S}\frac{w(S,\bar S)}{\min(\mathrm{vol}\,S,\mathrm{vol}\,\bar S)}\), the first non-zero eigenvalue satisfies \(\;\lambda_1/2\le h_G\le\sqrt{2\lambda_1}\).</div>
+    <p>So the algebraic connectivity \(\lambda_1\) bounds how cheaply the brain can be cut in two, and the sign pattern of \(\mathbf u_1\) (the Fiedler vector) suggests where the cut lies. This analysis runs on the 61 regions of the giant component; the isolated region would add a second zero eigenvalue. The ratio \(\lambda_{N-1}/\lambda_1\) also controls how easily identical oscillators on the graph synchronise (Barahona and Pecora, 2002), the master stability function of the <a href="mathlab.html">Math Lab</a>.</p>
+  </div></details>
+</div></section>
+
+<section class="band alt" id="robust"><div class="wrap">
+  <p class="kick reveal"><b>4</b>Percolation</p>
+  <h2 class="reveal">Robust to accidents, fragile to attack</h2>
+  <div class="grid2">
+    <div class="reveal">
+      <p>Remove regions one at a time and watch two quantities: the fraction of all 62 regions that still sit in the largest connected piece, \(S\), and the global efficiency relative to the intact brain. Removing regions at random models diffuse damage. Removing the most connected or most central region first, recomputing after each step, models a targeted attack (Albert, Jeong and Barabási, 2000).</p>
+      <div class="seg" id="aseg" role="group" aria-label="Removal strategy"><button type="button" data-s="0" aria-pressed="true">Random failure</button><button type="button" data-s="1" aria-pressed="false">Attack by degree</button><button type="button" data-s="2" aria-pressed="false">Attack by betweenness</button></div>
+      <div class="ctl"><label for="af"><span>Regions removed</span><input type="range" id="af" min="0" max="61" step="1" value="0"><output for="af"></output></label></div>
+      <p class="readout" id="atxt"></p>
+      <p>For a random graph with degree distribution \(p_k\), a giant component exists while \(\kappa=\langle k^2\rangle/\langle k\rangle>2\) (Molloy and Reed, 1995). Random removal of a fraction \(f\) rescales the degrees, giving the threshold \(f_c=1-1/(\kappa-1)\) (Cohen et al., 2000). The dense regional connectome has \(\kappa\approx 17.5\) and \(f_c\approx 0.94\): connectivity survives almost any random damage, yet efficiency falls quickly when hubs go first.</p>
+    </div>
+    <div class="reveal">
+      <div class="stage"><canvas id="acurve" aria-label="Giant component and efficiency versus fraction of regions removed for random failure and targeted attacks"></canvas></div>
+      <div class="stage" style="margin-top:12px"><canvas id="amap" aria-label="Top view of the network with removed regions shown as dashed circles"></canvas></div>
+    </div>
+  </div>
+  <details class="deep reveal"><summary>Go deeper: the branching argument behind Molloy–Reed</summary><div>
+    <p>Follow a random edge to a node. In a configuration-model graph that node has degree \(k\) with probability \(kp_k/\langle k\rangle\) (high-degree nodes are reached more often), and it offers \(k-1\) further edges. Exploring the component is then a branching process with mean offspring</p>
+    <div class="eq">$$\mu=\sum_k (k-1)\frac{kp_k}{\langle k\rangle}=\frac{\langle k^2\rangle-\langle k\rangle}{\langle k\rangle}.$$</div>
+    <p>The process survives, and a giant component exists, when \(\mu>1\), i.e. \(\langle k^2\rangle/\langle k\rangle>2\). Keeping each node with probability \(1-f\) multiplies \(\mu\) by \((1-f)\), giving \(f_c=1-1/(\kappa-1)\). Heavy-tailed degree distributions make \(\langle k^2\rangle\) large and \(f_c\to1\), but they also concentrate traffic on a few hubs, which is exactly what a targeted attack exploits.</p>
+  </div></details>
+  <div class="card reveal" style="margin-top:28px"><h3>What this means for disease</h3><p style="margin:0">Across 26 brain disorders, grey-matter lesions concentrate in hub regions far more than chance predicts (Crossley et al., 2014), and network models of disorders treat symptoms as consequences of where damage sits in the graph rather than how much tissue is lost (Fornito, Zalesky and Breakspear, 2015). The next chapter makes this concrete: <a href="lesions.html">operate on the connectome yourself</a>.</p></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2 class="reveal">References</h2>
+  <ol class="refs reveal">
+    <li>Albert R, Jeong H, Barabási A-L (2000). Error and attack tolerance of complex networks. <i>Nature</i> 406:378–382. doi:10.1038/35019019</li>
+    <li>Atasoy S, Donnelly I, Pearson J (2016). Human brain networks function in connectome-specific harmonic waves. <i>Nat Commun</i> 7:10340. doi:10.1038/ncomms10340</li>
+    <li>Barahona M, Pecora LM (2002). Synchronization in small-world systems. <i>Phys Rev Lett</i> 89:054101. doi:10.1103/PhysRevLett.89.054101</li>
+    <li>Blondel VD, Guillaume J-L, Lambiotte R, Lefebvre E (2008). Fast unfolding of communities in large networks. <i>J Stat Mech</i> P10008. doi:10.1088/1742-5468/2008/10/P10008</li>
+    <li>Brandes U (2001). A faster algorithm for betweenness centrality. <i>J Math Sociol</i> 25:163–177. doi:10.1080/0022250X.2001.9990249</li>
+    <li>Bullmore E, Sporns O (2009). Complex brain networks: graph theoretical analysis of structural and functional systems. <i>Nat Rev Neurosci</i> 10:186–198. doi:10.1038/nrn2575</li>
+    <li>Cohen R, Erez K, ben-Avraham D, Havlin S (2000). Resilience of the Internet to random breakdowns. <i>Phys Rev Lett</i> 85:4626. doi:10.1103/PhysRevLett.85.4626</li>
+    <li>Colizza V, Flammini A, Serrano MA, Vespignani A (2006). Detecting rich-club ordering in complex networks. <i>Nat Phys</i> 2:110–115. doi:10.1038/nphys209</li>
+    <li>Crossley NA et al. (2014). The hubs of the human connectome are generally implicated in the anatomy of brain disorders. <i>Brain</i> 137:2382–2395. doi:10.1093/brain/awu132</li>
+    <li>Fornito A, Zalesky A, Breakspear M (2015). The connectomics of brain disorders. <i>Nat Rev Neurosci</i> 16:159–172. doi:10.1038/nrn3901</li>
+    <li>Fortunato S, Barthélemy M (2007). Resolution limit in community detection. <i>PNAS</i> 104:36–41. doi:10.1073/pnas.0605965104</li>
+    <li>Guimerà R, Amaral LAN (2005). Functional cartography of complex metabolic networks. <i>Nature</i> 433:895–900. doi:10.1038/nature03288</li>
+    <li>Latora V, Marchiori M (2001). Efficient behavior of small-world networks. <i>Phys Rev Lett</i> 87:198701. doi:10.1103/PhysRevLett.87.198701</li>
+    <li>Maslov S, Sneppen K (2002). Specificity and stability in topology of protein networks. <i>Science</i> 296:910–913. doi:10.1126/science.1065103</li>
+    <li>Molloy M, Reed B (1995). A critical point for random graphs with a given degree sequence. <i>Random Struct Algorithms</i> 6:161–180. doi:10.1002/rsa.3240060204</li>
+    <li>Newman MEJ (2006). Modularity and community structure in networks. <i>PNAS</i> 103:8577–8582. doi:10.1073/pnas.0601602103</li>
+    <li>Onnela J-P, Saramäki J, Kertész J, Kaski K (2005). Intensity and coherence of motifs in weighted complex networks. <i>Phys Rev E</i> 71:065103. doi:10.1103/PhysRevE.71.065103</li>
+    <li>van den Heuvel MP, Sporns O (2011). Rich-club organization of the human connectome. <i>J Neurosci</i> 31:15775–15786. doi:10.1523/JNEUROSCI.3539-11.2011</li>
+    <li>Watts DJ, Strogatz SH (1998). Collective dynamics of 'small-world' networks. <i>Nature</i> 393:440–442. doi:10.1038/30918</li>
+    <li>Yeh F-C (2022). Population-based tract-to-region connectome of the human brain and its hierarchical topology. <i>Nat Commun</i> 13:4933. doi:10.1038/s41467-022-32595-4</li>
+  </ol>
+</div></section>
+
+<script src="vendor/katex/katex.min.js"></script>
+<script src="vendor/katex/auto-render.min.js"></script>
+<script src="js/core.js"></script>
+<script type="module">
+import * as g from './js/graph.js';
+import {loadHuman,brainScene,brainMap,matrixPlot,ramp,catCol,hex,nice,short,lobeOf} from './js/brainnet.js';
+const $=s=>document.querySelector(s);
+let D;try{D=await loadHuman()}catch(e){$('#ld').textContent='Could not load the data: '+e.message;throw e}
+$('#ld').remove();
+const {H,N}=D,R=H.regions,A=g.dense(H.W),Ab=A.map(v=>v>0?1:0);
+const str=g.strength(A),deg=g.degree(A),P=g.apsp(A),cm=g.communities(A,24),memb=cm.memb;
+const nmod=new Set(memb).size;const modSize={};memb.forEach(m=>modSize[m]=(modSize[m]||0)+1);
+/* relabel modules by size so colours are stable */
+const ordM=Object.keys(modSize).sort((a,b)=>modSize[b]-modSize[a]).map(Number);const mlab=memb.map(m=>ordM.indexOf(m));
+const MS={
+ strength:{l:'Strength',v:str,f:'s_i=\\sum_j w_{ij}',t:'Total number of streamlines ending in the region.',fmt:v=>v.toFixed(0)},
+ degree:{l:'Degree',v:deg,f:'k_i=\\sum_j a_{ij},\\quad a_{ij}=[w_{ij}>0]',t:'Number of distinct regions it is wired to.',fmt:v=>v.toFixed(0)},
+ clustering:{l:'Clustering',v:g.clustering(A),f:'C_i=\\frac{1}{k_i(k_i-1)}\\sum_{j,h}\\big(\\hat w_{ij}\\hat w_{jh}\\hat w_{hi}\\big)^{1/3}',t:'How strongly its neighbours are wired to each other (Onnela et al., 2005), with weights scaled by the maximum.',fmt:v=>v.toFixed(3)},
+ betweenness:{l:'Betweenness',v:g.betweenness(A),f:'b_i=\\frac{1}{(N-1)(N-2)}\\sum_{s\\neq i\\neq t}\\frac{\\sigma_{st}(i)}{\\sigma_{st}}',t:'Fraction of shortest paths between other regions that pass through it (lengths 1/w).',fmt:v=>v.toFixed(3)},
+ eigen:{l:'Eigenvector',v:g.eigCentrality(A),f:'\\lambda_{\\max}x_i=\\sum_j w_{ij}x_j',t:'Leading eigenvector of W: important if wired to important regions.',fmt:v=>v.toFixed(3)},
+ efficiency:{l:'Efficiency',v:g.nodalEff(A,P),f:'E_i=\\frac{1}{N-1}\\sum_{j\\neq i}\\frac{1}{d_{ij}}',t:'Mean inverse distance to every other region, with lengths 1/w.',fmt:v=>v.toFixed(2)},
+ participation:{l:'Participation',v:g.participation(A,memb),f:'P_i=1-\\sum_{m}\\Big(\\frac{s_{i,m}}{s_i}\\Big)^{2}',t:'Spread of its connections across modules: 0 if all inside its own module (provincial), high for connector hubs (Guimerà and Amaral, 2005).',fmt:v=>v.toFixed(2)},
+ module:{l:'Module',v:Float64Array.from(mlab),f:'Q=\\frac{1}{2m}\\sum_{ij}\\Big(w_{ij}-\\frac{s_is_j}{2m}\\Big)\\delta(c_i,c_j)',t:`Louvain partition into ${nmod} modules (including the isolated region), Q = ${cm.Q.toFixed(2)}.`,fmt:v=>'module '+(v+1)}};
+let mk='strength',sel=-1;
+$('#mseg').innerHTML=Object.entries(MS).map(([k,m])=>`<button type="button" data-k="${k}" aria-pressed="${k===mk}">${m.l}</button>`).join('');
+const rank=v=>{const o=[...v.keys()].sort((a,b)=>v[a]-v[b]),r=new Float64Array(N);o.forEach((i,k)=>r[i]=k/(N-1));return r};
+const S=brainScene($('#g3'),D,{onPick:i=>select(i)});
+document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>S.view(b.dataset.v)));
+let wmax=0;for(const v of A)wmax=Math.max(wmax,v);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue('--'+n).trim();
+const rgb=n=>{const m=M.rgb(n);return m.map(x=>x/255)};
+function paint(){const m=MS[mk],r=rank(m.v),seq=ramp('seq'),cat=mk==='module';
+  const col=i=>cat?catCol(m.v[i]):seq(r[i]);const size=i=>cat?1.1:.65+.9*r[i];
+  S.nodes(col,size,null);
+  const ink=document.documentElement.dataset.mode==='dark'?rgb('cy'):rgb('ink'),hi=rgb('au'),E=[];
+  for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){const w=A[i*N+j];if(!w)continue;const on=sel>=0&&(i===sel||j===sel);const a=Math.sqrt(w/wmax);
+    if(sel>=0)E.push(on?[i,j,...hi,.25+.7*a]:[i,j,...ink,.04*a]);else E.push([i,j,...ink,.06+.32*a])}
+  S.edges(E);
+  $('#cbar').style.background=cat?`linear-gradient(90deg,${[...Array(nmod).keys()].map((k,i)=>hex(catCol(k))+' '+(i/nmod*100)+'% '+((i+1)/nmod*100)+'%').join(',')})`:`linear-gradient(90deg,${[0,.33,.66,1].map(v=>hex(seq(v))).join(',')})`;
+  $('#cblo').textContent=cat?'module 1':'lowest';$('#cbhi').textContent=cat?'module '+nmod:'highest';
+  if(window.katex)katex.render(m.f,$('#mdef'),{displayMode:true,throwOnError:false});$('#mtxt').textContent=m.t;
+  const top=[...m.v.keys()].sort((a,b)=>m.v[b]-m.v[a]).slice(0,8);
+  $('#hubs').innerHTML=cat?[...Array(nmod).keys()].map(k=>`<tr><td><i class="k" style="background:${hex(catCol(k))}"></i></td><td>${[...Array(N).keys()].filter(i=>mlab[i]===k).map(i=>short(R[i])).slice(0,9).join(', ')}${modSize[ordM[k]]>9?' …':''}</td><td>${modSize[ordM[k]]}</td></tr>`).join('')
+    :top.map((i,k)=>`<tr><td>${k+1}</td><td><a href="#g3" data-sel="${i}">${M.esc(nice(R[i]))}</a></td><td>${m.fmt(m.v[i])}</td></tr>`).join('');
+  info();drawAdj()}
+function info(){if(sel<0){$('#ninfo').innerHTML='<p class="small" style="margin:0">Tap a region in the 3D view or in the matrix.</p>';return}
+  const m=MS[mk],r=[...m.v.keys()].sort((a,b)=>m.v[b]-m.v[a]).indexOf(sel)+1;
+  const nb=[...Array(N).keys()].filter(j=>A[sel*N+j]>0).sort((a,b)=>A[sel*N+b]-A[sel*N+a]);
+  $('#ninfo').innerHTML=`<div class="nm">${M.esc(nice(R[sel]))}</div><p class="small" style="margin:0 0 6px">${lobeOf(R[sel])} lobe · module ${mlab[sel]+1} · ${m.l.toLowerCase()} ${m.fmt(m.v[sel])}${mk==='module'?'':' (rank '+r+' of '+N+')'}</p>
+   <ul><li><b>${deg[sel]}</b> partners, <b>${str[sel]}</b> streamlines</li><li>Strongest: ${nb.slice(0,5).map(j=>M.esc(short(R[j]))+' ('+A[sel*N+j]+')').join(', ')||'none'}</li></ul>`}
+function select(i){sel=i;paint()}
+$('#mseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mk=b.dataset.k;for(const x of b.parentNode.children)x.setAttribute('aria-pressed',x===b);paint()});
+$('#hubs').addEventListener('click',e=>{const a=e.target.closest('[data-sel]');if(!a)return;e.preventDefault();select(+a.dataset.sel);$('#g3').scrollIntoView({behavior:'smooth',block:'center'})});
+/* adjacency ordered by module then hemisphere */
+const order=[...Array(N).keys()].sort((a,b)=>mlab[a]-mlab[b]||(R[a]<R[b]?-1:1));
+const L=A.map(v=>v>0?Math.log(v):0),lmax=Math.log(wmax);
+const adj=matrixPlot($('#adj'));
+function drawAdj(){const seq=ramp('seq');adj.draw(L,N,{order,col:v=>hex(seq(v/lmax)),sel,blocks:mlab})}
+$('#adj').addEventListener('click',e=>{const r=e.target.getBoundingClientRect(),s=Math.min(r.width,r.height)/N;const a=Math.floor((e.clientY-r.top)/s);if(a>=0&&a<N)select(order[a])});
+paint();addEventListener('palette',paint);
+
+/* ---------- 2. rewiring, small world, rich club ---------- */
+const binC=B=>g.clustering(B).reduce((a,b)=>a+b)/N;const binL=B=>g.charPath(B,g.apsp(B,()=>1));
+const base={C:binC(Ab),L:binL(Ab),Q:cm.Q};
+const rng=g.mulberry(11);let ref=null;
+const radj=matrixPlot($('#radj'));const sw=M.canvas($('#swp'),w=>Math.min(260,w*.6));let curve=null,cur=0;
+const stat=(lab,v,sub)=>`<div><span>${lab}</span><b>${v}</b><span>${sub||''}</span></div>`;
+function rewireShow(n){const B=n?g.rewire(A,n,g.mulberry(100+n)):A;const Bb=B.map(v=>v>0?1:0);const q=g.modularity(B,g.communities(B,4).memb);
+  const C=binC(Bb),Lp=binL(Bb);
+  $('#mstats').innerHTML=stat('Clustering C',C.toFixed(3))+stat('Path length L',Lp.toFixed(3),'hops')+stat('Modularity Q',q.toFixed(2))+stat('Small-world σ',ref?((C/ref.C)/(Lp/ref.L)).toFixed(2):'…');
+  $('#swtxt').textContent=n?`${n} swap attempts per connection: every region keeps its degree, ${(100*q/base.Q).toFixed(0)}% of the original modularity remains.`:'Original connectome. σ compares C and L with fully rewired graphs (12 swaps per connection, mean of 8).';
+  const LB=B.map(v=>v>0?Math.log(v):0),seq=ramp('seq');radj.draw(LB,N,{order,col:v=>hex(seq(v/lmax)),blocks:mlab})}
+function drawSweep(){const c=sw,q=c.ctx;q.clearRect(0,0,c.w,c.h);const ax=M.axes(c,[0,12,0,1.15],{xl:'swaps per connection',yl:'relative to original'});ax.draw();
+  if(!curve)return;for(const [k,col] of [['C','cy'],['L','au'],['Q','pk']])M.line(q,curve.map(p=>[ax.X(p.n),ax.Y(p[k]/base[k])]),M.C[col],2);
+  q.strokeStyle=M.C.mute;q.setLineDash([4,3]);M.line(q,[[ax.X(cur),ax.Y(0)],[ax.X(cur),ax.Y(1.15)]],M.C.mute,1);q.setLineDash([]);
+  q.font='13px Inter';[['C clustering','cy'],['L path length','au'],['Q modularity','pk']].forEach(([t,col],k)=>{q.fillStyle=M.C[col];q.fillText(t,ax.X(6.6),ax.Y(1.08)-k*16+30)})}
+M.slider('rw',v=>{cur=v;rewireShow(v);drawSweep()},v=>v);
+new ResizeObserver(()=>{sw.fit();drawSweep()}).observe(sw.el);
+setTimeout(()=>{let C=0,Lr=0;for(let r=0;r<8;r++){const B=g.rewire(Ab,12,rng);C+=binC(B)/8;Lr+=binL(B)/8}ref={C,L:Lr};
+  curve=[0,1,2,3,4,6,8,12].map(n=>{let c=0,l=0,qq=0;for(let r=0;r<3;r++){const B=n?g.rewire(A,n,g.mulberry(7*n+r)):A,Bb=B.map(v=>v>0?1:0);c+=binC(Bb)/3;l+=binL(Bb)/3;qq+=g.modularity(B,g.communities(B,3).memb)/3}return {n,C:c,L:l,Q:qq}});
+  rewireShow(cur);drawSweep();drawRC()},50);
+addEventListener('palette',()=>{rewireShow(cur);drawSweep()});
+/* rich club */
+const KM=Math.max(...deg)-1,phi=g.richClub(Ab,KM),pr=new Array(KM+1).fill(0);
+{const r2=g.mulberry(5);for(let r=0;r<40;r++){const B=g.rewire(Ab,10,r2);g.richClub(B,KM).forEach((v,k)=>pr[k]+=v/40)}}
+const rc=M.canvas($('#rc'),w=>Math.min(300,w*.62));
+function drawRC(){const q=rc.ctx;q.clearRect(0,0,rc.w,rc.h);const ax=M.axes(rc,[0,KM,0,1.6],{xl:'degree k',yl:'φ(k)'});ax.draw();
+  const pts=(f)=>phi.map((v,k)=>[ax.X(k),ax.Y(f(v,k))]).filter(p=>isFinite(p[1]));
+  M.line(q,pts((v,k)=>pr[k]),M.C.mute,2);M.line(q,pts(v=>v),M.C.cy,2);M.line(q,pts((v,k)=>v/pr[k]),M.C.au,2.5);
+  q.setLineDash([4,3]);M.line(q,[[ax.X(0),ax.Y(1)],[ax.X(KM),ax.Y(1)]],M.C.ink,1);q.setLineDash([])}
+new ResizeObserver(()=>{rc.fit();drawRC()}).observe(rc.el);addEventListener('palette',drawRC);
+{let kb=0,best=0;phi.forEach((v,k)=>{const r=v/pr[k];if(k>=15&&r>best&&isFinite(r)){best=r;kb=k}});const club=[...Array(N).keys()].filter(i=>deg[i]>kb);
+ $('#rctxt').innerHTML=`Peak φ<sub>norm</sub> = ${best.toFixed(2)} at k > ${kb}: ${club.map(i=>M.esc(short(R[i]))).join(', ')}.`}
+
+/* ---------- 3. harmonics ---------- */
+const gc=[...Array(N).keys()].filter(i=>deg[i]>0),es=g.eigSym(g.normLaplacian(A,gc));
+const hax=brainMap($('#hax'),D,{view:'axial'}),hsg=brainMap($('#hsg'),D,{view:'sag'});const hsp=M.canvas($('#hsp'),w=>Math.min(220,w*.45));let hk=1;
+const alive=new Uint8Array(N).fill(1);for(let i=0;i<N;i++)if(!deg[i])alive[i]=0;
+function drawH(){const v=new Float64Array(N);let mx=0;gc.forEach((i,a)=>{v[i]=es.V[a*es.N+hk];mx=Math.max(mx,Math.abs(v[i]))});const dv=ramp('div');
+  const col=i=>hex(dv(v[i]/mx)),opt={color:col,alive,size:i=>.8+.6*Math.abs(v[i])/mx};hax.draw({...opt,label:'mode '+hk});hsg.draw(opt);
+  $('#hbar').style.background=`linear-gradient(90deg,${hex(dv(-1))},${hex(dv(0))},${hex(dv(1))})`;
+  const q=hsp.ctx;q.clearRect(0,0,hsp.w,hsp.h);const ax=M.axes(hsp,[0,es.val.length-1,0,2],{xl:'index k',yl:'λ_k'});ax.draw();
+  es.val.forEach((l,k)=>M.dot(q,ax.X(k),ax.Y(l),k===hk?5:2.3,k===hk?M.C.au:M.C.cy));
+  const pos=gc.filter((i,a)=>es.V[a*es.N+hk]>0),lf=pos.filter(i=>R[i].startsWith('left')).length;
+  $('#htxt').textContent=`λ_${hk} = ${es.val[hk].toFixed(3)} · ${pos.length} regions positive (${lf} left, ${pos.length-lf} right) · λ_max/λ_1 = ${(es.val.at(-1)/es.val[1]).toFixed(2)}`}
+M.slider('hk',v=>{hk=v;drawH()});new ResizeObserver(()=>{hsp.fit();drawH()}).observe(hsp.el);addEventListener('palette',drawH);
+
+/* ---------- 4. percolation ---------- */
+function sequence(strat,seed=1){const al=new Uint8Array(N).fill(1),ord=[],r=g.mulberry(seed);
+  for(let s=0;s<N;s++){let pick=-1;
+    if(strat===0){const c=[...Array(N).keys()].filter(i=>al[i]);pick=c[Math.floor(r()*c.length)]}
+    else{const B=A.map((v,k)=>al[Math.floor(k/N)]&&al[k%N]?v:0);const sc=strat===1?g.degree(B):g.betweenness(B);let bv=-1;for(let i=0;i<N;i++)if(al[i]&&(sc[i]>bv||(sc[i]===bv&&str[i]>str[pick]))){bv=sc[i];pick=i}}
+    al[pick]=0;ord.push(pick)}return ord}
+function curveOf(ord){const al=new Uint8Array(N).fill(1),E0=g.binEff(Ab,al),out=[{f:0,S:1,E:1}];
+  ord.forEach((i,k)=>{al[i]=0;const n=N-k-1;out.push({f:(k+1)/N,S:n?g.components(Ab,al).giant/N:0,E:g.binEff(Ab,al)/E0})});return out}
+const seqs=[null,sequence(1),sequence(2)],curves=[null,curveOf(seqs[1]),curveOf(seqs[2])];
+{const runs=16,acc=Array.from({length:N+1},()=>({S:0,E:0}));seqs[0]=sequence(0,3);for(let r=0;r<runs;r++){curveOf(sequence(0,r+3)).forEach((p,k)=>{acc[k].S+=p.S/runs;acc[k].E+=p.E/runs})}curves[0]=acc.map((p,k)=>({f:k/N,...p}))}
+const ac=M.canvas($('#acurve'),w=>Math.min(300,w*.62)),am=brainMap($('#amap'),D,{view:'axial'});let strat=0,nf=0;
+const SC=['cy','au','pk'],SN=['random','degree attack','betweenness attack'];
+function drawA(){const q=ac.ctx;q.clearRect(0,0,ac.w,ac.h);const ax=M.axes(ac,[0,1,0,1.02],{xl:'fraction of regions removed',yl:'S solid · efficiency dashed'});ax.draw();
+  curves.forEach((cv,s)=>{const w=s===strat?2.6:1.3;M.line(q,cv.map(p=>[ax.X(p.f),ax.Y(p.S)]),M.C[SC[s]],w);q.setLineDash([5,4]);M.line(q,cv.map(p=>[ax.X(p.f),ax.Y(p.E)]),M.C[SC[s]],w);q.setLineDash([])});
+  M.line(q,[[ax.X(nf/N),ax.Y(0)],[ax.X(nf/N),ax.Y(1.02)]],M.C.ink,1);
+  q.font='13px Inter';SN.forEach((t,k)=>{q.fillStyle=M.C[SC[k]];q.fillText(t,ax.X(.03),ax.Y(.06)-(2-k)*16)});
+  const al=new Uint8Array(N).fill(1);seqs[strat].slice(0,nf).forEach(i=>al[i]=0);const p=curves[strat][nf];
+  const E=[];for(let i=0;i<N;i++)for(let j=i+1;j<N;j++)if(Ab[i*N+j]&&al[i]&&al[j])E.push([i,j,M.a('ink',.08+.25*Math.sqrt(A[i*N+j]/wmax)),1]);
+  const seq=ramp('seq'),rk=rank(str);am.draw({color:i=>hex(seq(rk[i])),alive:al,edges:E,size:i=>.7+.7*rk[i],label:nf+' removed'});
+  $('#atxt').textContent=`${SN[strat]}, ${nf} of ${N} regions removed: largest connected piece holds ${(100*p.S).toFixed(0)}% of all regions, efficiency ${(100*p.E).toFixed(0)}% of intact`+(strat===0?' (mean of 16 random orders; map shows one)':'')}
+M.slider('af',v=>{nf=v;drawA()});
+$('#aseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;strat=+b.dataset.s;for(const x of b.parentNode.children)x.setAttribute('aria-pressed',x===b);drawA()});
+new ResizeObserver(()=>{ac.fit();drawA()}).observe(ac.el);addEventListener('palette',drawA);
+</script>
+</body>
+</html>

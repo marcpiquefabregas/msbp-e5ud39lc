@@ -131,3 +131,6 @@ th{color:var(--mute);font-weight:600;font-size:14px}
  .card{padding:18px}
  .next a.r{text-align:left}
 }
+
+/* wide nav: hide the brand text when the chapter list needs the room */
+@media(min-width:1061px) and (max-width:1440px){.brand span{display:none}.top nav a{padding-inline:9px}}

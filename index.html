@@ -159,7 +159,9 @@ const R=[
  ['3','Circuits','Excitatory and inhibitory populations, 10²–10⁴ cells','Wilson–Cowan, balanced networks, transition to chaos',4,'circuits.html'],
  ['4','A whole nervous system','C. elegans, 302 neurons, about 7,000 synapses','Dynamics on a real connectome',2.48,'connectome.html'],
  ['5','The human brain','≈ 8.6 × 10¹⁰ neurons, mapped as fibre highways','Tractography, whole-brain network models',10.93,'tractography.html'],
- ['6','When dynamics break','Neurodegeneration, epilepsy','Network diffusion, bifurcations, early-warning signals',10.93,'disease.html']];
+ ['5b','The connectome as a graph','62 cortical regions, 440 connections','Centrality, modules, connectome harmonics, percolation',10.93,'networks.html'],
+ ['6','When dynamics break','Neurodegeneration, epilepsy','Network diffusion, bifurcations, early-warning signals',10.93,'disease.html'],
+ ['6b','Virtual neurosurgery','Resections, cut tracts, epilepsy surgery','Lesioned networks, Hopf whole-brain model, network Epileptor',10.93,'lesions.html']];
 document.getElementById('ladder').innerHTML=R.map(r=>`<a class="rung reveal" href="${r[5]}"><span class="n">${r[0]}</span><div><h3>${r[1]}</h3><div class="u">${r[2]}</div><div class="bar" style="width:${Math.max(6,r[4]/11*100)}%"></div></div><div class="m">${r[3]}</div><span class="arr">→</span></a>`).join('');
 const ro=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add('in');ro.unobserve(e.target)}});document.querySelectorAll('#ladder .reveal').forEach(e=>ro.observe(e));
 const L=[['Phase space and flows','mathlab.html#phase'],['Linearisation and Hartman–Grobman','mathlab.html#linear'],['Poincaré–Bendixson','mathlab.html#pb'],['Bifurcations and normal forms','mathlab.html#bifurcations'],['Chaos, Lorenz and Lyapunov exponents','mathlab.html#chaos'],['Routes to chaos and Feigenbaum','mathlab.html#logistic'],['Numerical methods and stability','mathlab.html#numerics'],['Graphs, Laplacians and spectra','mathlab.html#graphs']];

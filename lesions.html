@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Virtual neurosurgery on the connectome</title>
+<meta name="claude:search" content="Interactive virtual lesions on the real human connectome: resect cortical regions or cut white-matter tracts, then see the change in network efficiency, disconnection of language routes, diaschisis, whole-brain functional connectivity from a Hopf oscillator model, and seizure propagation and surgical outcome from a network Epileptor model.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 30 30%22%3E%3Crect width=%2230%22 height=%2230%22 rx=%227%22 fill=%22%230b1220%22/%3E%3Ccircle cx=%229%22 cy=%2211%22 r=%223%22 fill=%22%23ffc857%22/%3E%3Ccircle cx=%2220%22 cy=%229%22 r=%222.6%22 fill=%22%234fd1e8%22/%3E%3Ccircle cx=%2221%22 cy=%2220%22 r=%223%22 fill=%22%23ff7a9c%22/%3E%3Ccircle cx=%2210%22 cy=%2220%22 r=%222.4%22 fill=%22%234fd1e8%22/%3E%3C/svg%3E">
+<script src="js/palette.js"></script>
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<style>
+.viewer{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:16px;align-items:start}
+@media(max-width:1000px){.viewer{grid-template-columns:minmax(0,1fr)}}
+.g3{height:min(72vh,640px);min-height:380px;cursor:crosshair;touch-action:none}
+@media(max-width:700px){.g3{height:min(64svh,560px);min-height:400px}}
+.g3 .views{position:absolute;right:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;z-index:2}
+.g3 .views button{min-height:36px;padding:4px 10px;font-size:13px;background:color-mix(in srgb,var(--card) 85%,transparent)}
+.ld{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:14px}
+.panel{display:grid;gap:14px}.panel .card{padding:18px}.panel h3{font-size:19px;margin-bottom:8px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{min-height:38px;padding:4px 11px;font-size:14px}
+select{width:100%;font:15px Inter;min-height:44px;padding:6px 10px}
+.row{display:flex;gap:8px;align-items:center}.row select{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips button{min-height:34px;padding:2px 10px;font-size:13px;border-color:var(--pk);color:var(--pk)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.stats b{display:block;font:500 24px var(--head);color:var(--ink);font-variant-numeric:tabular-nums}
+.stats span{font-size:13px;color:var(--mute)}
+.stats .bad{color:var(--pk)}.stats .good{color:var(--gr)}
+@media(max-width:800px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.case{border-left:3px solid var(--au);padding:4px 0 4px 14px;margin:0}
+.cases{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:22px}
+.cases .card{display:flex;flex-direction:column;gap:8px}.cases .card p{font-size:15px;margin:0;flex:1}
+.cases h3{font-size:19px;margin:0}
+@media(max-width:1000px){.cases{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.cases{grid-template-columns:minmax(0,1fr)}}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}@media(max-width:700px){.three{grid-template-columns:minmax(0,1fr)}}
+.three p{text-align:center;margin:6px 0 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}}
+.verdict{font:500 22px var(--head);margin:8px 0}
+.refs{font-size:14px;color:var(--ink2);padding-left:20px}.refs li{margin-bottom:6px}
+</style>
+</head>
+<body>
+<section class="chero"><div class="wrap">
+  <p class="scale">Rung 6 · lesions, surgery and disconnection · minutes of surgery, a lifetime of consequences</p>
+  <h1>Virtual neurosurgery: cutting the graph</h1>
+  <p class="lead">A neurosurgeon removes tissue to stop a tumour or a seizure, and every cut also removes edges from the connectome. Some losses are silent; others disconnect language, split the hemispheres or change activity in regions far from the cut. Here you can operate on the real human connectome and see what network theory and whole-brain models predict.</p>
+  <nav class="toc" aria-label="On this page"><a href="#theatre">The operating theatre</a><a href="#cases">Four classic cases</a><a href="#function">Function after surgery</a><a href="#epilepsy">Epilepsy surgery</a></nav>
+</div></section>
+
+<section class="band" id="theatre"><div class="wrap">
+  <p class="kick reveal"><b>1</b>Structure</p>
+  <h2 class="reveal">The operating theatre</h2>
+  <p class="reveal">Tap a region to resect it, or choose a white-matter tract to cut. Cutting a tract removes exactly the streamlines of that tract from every connection it carries, because each streamline in the atlas is labelled with its tract. Node colour shows how much each surviving region's efficiency changed; <i class="k pk" aria-hidden="true"></i> lines are connections that lost streamlines, and the thick tube is the shortest route between the two regions chosen below.</p>
+  <div class="viewer reveal" style="margin-top:20px">
+    <div>
+      <div class="stage g3" id="g3"><div class="ld" id="ld">Loading the connectome…</div><div class="views" role="group" aria-label="Camera views"><button type="button" data-v="O">Oblique</button><button type="button" data-v="S">Top</button><button type="button" data-v="L">Left</button><button type="button" data-v="A">Front</button></div></div>
+      <div class="cbar" id="lbar" style="height:10px;border-radius:5px;margin:8px 0 4px"></div><div class="small" style="display:flex;justify-content:space-between"><span>efficiency lost</span><span>unchanged</span><span>gained</span></div>
+    </div>
+    <div class="panel">
+      <div class="card"><h3>Operate</h3>
+        <div class="seg" role="group" aria-label="Tap action"><button type="button" id="tapres" aria-pressed="true">Tap resects</button><button type="button" id="tapinfo" aria-pressed="false">Tap inspects</button><button type="button" id="reset" class="go">Reset</button></div>
+        <label class="small" for="tsel" style="display:block;margin-top:14px">Cut a tract</label>
+        <div class="row"><select id="tsel"></select><button type="button" id="tcut">Cut</button></div>
+        <div class="chips" id="chips"></div>
+        <p class="small" id="dead" style="margin:10px 0 0"></p>
+      </div>
+      <div class="card"><h3>Route</h3>
+        <div class="row"><select id="ra" aria-label="Route start"></select></div><div class="row" style="margin-top:8px"><select id="rb" aria-label="Route end"></select></div>
+        <p class="small" id="rtxt" style="margin:10px 0 0"></p></div>
+      <div class="card" id="case" hidden></div>
+    </div>
+  </div>
+  <div class="stats reveal" id="lstats"></div>
+  <div class="grid2" style="margin-top:10px">
+    <div class="reveal">
+      <h3>Which single region costs the most?</h3>
+      <p>Each bar is the drop in global efficiency when that region alone is removed from the intact connectome. A few hubs carry most of the network's integration; removing a peripheral region of similar size barely registers. This is the network version of eloquent cortex, and the reason lesion size is a poor predictor of deficit (Alstott et al., 2009). Tap a bar to resect that region.</p>
+      <div class="eq">$$\begin{aligned}\Delta E&=\frac{E_{\text{glob}}(G)-E_{\text{glob}}(G\setminus i)}{E_{\text{glob}}(G)}\\ \Delta E_j&=\frac{E_j(G)-E_j(G\setminus\text{lesion})}{E_j(G)}\quad (j\ \text{intact})\end{aligned}$$</div>
+      <p>The second quantity, computed for regions that were not touched, is a structural measure of <b>diaschisis</b>: loss of function at a distance from the damage, first described by von Monakow in 1914 and now understood as a network effect (Carrera and Tononi, 2014).</p>
+    </div>
+    <div class="reveal"><div class="stage"><canvas id="cost" aria-label="Bar chart of efficiency loss caused by removing each region alone"></canvas></div></div>
+  </div>
+</div></section>
+
+<section class="band alt" id="cases"><div class="wrap">
+  <p class="kick reveal"><b>2</b>Disconnection syndromes</p>
+  <h2 class="reveal">Four classic cases</h2>
+  <p class="reveal">Geschwind (1965) argued that many neurological syndromes are not loss of a centre but loss of a connection. Tractography lets us test that idea on real wiring (Catani and ffytche, 2005). Each button loads a case into the operating theatre above.</p>
+  <div class="cases">
+    <div class="card reveal"><h3>Split brain</h3><p>Corpus callosotomy cuts the main commissure to stop seizures generalising. Patients look normal, but information shown to one hemisphere cannot be named by the other (Gazzaniga, 2005).</p><button type="button" data-case="split">Cut the corpus callosum</button></div>
+    <div class="card reveal"><h3>Conduction aphasia</h3><p>Damage to the left arcuate fasciculus spares comprehension and speech but breaks repetition, because the direct route from temporal to frontal language cortex is gone.</p><button type="button" data-case="arc">Cut the left arcuate</button></div>
+    <div class="card reveal"><h3>A hub lesion</h3><p>A small lesion in a connector hub can reduce efficiency more than a large lesion elsewhere, and changes regions it never touched.</p><button type="button" data-case="hub">Resect the top hub</button></div>
+    <div class="card reveal"><h3>Temporal lobe surgery</h3><p>Resecting mesial temporal cortex is the most effective treatment for drug-resistant temporal lobe epilepsy (Wiebe et al., 2001). What does the rest of the network lose?</p><button type="button" data-case="mtl">Resect left mesial temporal</button></div>
+  </div>
+</div></section>
+
+<section class="band" id="function"><div class="wrap">
+  <p class="kick reveal"><b>3</b>Dynamics</p>
+  <h2 class="reveal">Function after surgery: a whole-brain model</h2>
+  <div class="grid2">
+    <div class="reveal">
+      <p>Structure is only half the story; what patients lose is function. A widely used whole-brain model places at every region the normal form of a supercritical Hopf bifurcation, the simplest system that can be either quiet or oscillating (Deco et al., 2017). Writing \(z_j=x_j+iy_j\):</p>
+      <div class="eq">$$\dot z_j=(a+i\omega_j)z_j-|z_j|^2z_j+G\sum_k C_{jk}(z_k-z_j)+\beta\,\eta_j(t)$$</div>
+      <p>\(a<0\) gives noise-driven damped oscillations, \(a>0\) self-sustained ones; the brain seems to sit near \(a\approx0\), where the response to input is largest. \(C\) is the connectome scaled to a maximum of 0.2, \(\omega_j/2\pi\) are slow frequencies of 0.04–0.07 Hz as in resting-state fMRI, and \(\eta_j\) is white noise. Functional connectivity (FC) is the correlation matrix of the simulated \(x_j(t)\). The simulation re-runs with the same noise on the intact and on the lesioned connectome, so every difference comes from the lesion.</p>
+      <div class="ctl"><label for="hg"><span>Coupling G</span><input type="range" id="hg" min="0" max="6" step="0.25" value="3"><output for="hg"></output></label>
+      <label for="ha"><span>Bifurcation a</span><input type="range" id="ha" min="-0.1" max="0.05" step="0.005" value="-0.01"><output for="ha"></output></label></div>
+      <div class="stats" id="fstats" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div>
+      <p class="small" id="ftxt"></p>
+    </div>
+    <div class="reveal">
+      <div class="three"><div><div class="stage"><canvas id="fc0" aria-label="Simulated functional connectivity, intact"></canvas></div><p class="small">FC intact</p></div><div><div class="stage"><canvas id="fc1" aria-label="Simulated functional connectivity after the lesion"></canvas></div><p class="small">FC after lesion</p></div><div><div class="stage"><canvas id="fc2" aria-label="Change in functional connectivity"></canvas></div><p class="small">Change</p></div></div>
+      <p class="small">Matrices ordered left hemisphere then right, each by lobe; the off-diagonal quadrants are interhemispheric. Change uses <i class="k au" aria-hidden="true"></i> for increases and <i class="k cy" aria-hidden="true"></i> for decreases.</p>
+      <div class="two" style="margin-top:10px"><div class="stage"><canvas id="fax" aria-label="Top view of the change in each region's total functional connectivity"></canvas></div><div class="stage"><canvas id="ftr" aria-label="Simulated activity of four regions"></canvas></div></div>
+    </div>
+  </div>
+  <details class="deep reveal"><summary>Go deeper: why a Hopf normal form, and why near a = 0</summary><div>
+    <p>Near a supercritical Hopf bifurcation, any smooth oscillator, whatever its biophysics, can be reduced by a centre-manifold and normal-form transformation to</p>
+    <div class="eq">$$\dot z=(\mu+i\omega)z+c\,|z|^2z+O(|z|^4),\qquad \mathrm{Re}\,c<0,$$</div>
+    <p>and rescaling sets \(c=-1\) (see <a href="mathlab.html#bifurcations">normal forms in the Math Lab</a>). Linearising the noisy network around \(z=0\) for \(a<0\) gives an Ornstein–Uhlenbeck process \(\dot{\mathbf z}=J\mathbf z+\beta\boldsymbol\eta\) with \(J=\mathrm{diag}(a+i\omega_j)-G\,\mathcal L_C\), where \(\mathcal L_C\) is the Laplacian of \(C\). Its stationary covariance \(\Sigma\) solves the Lyapunov equation \(J\Sigma+\Sigma J^{\dagger}+\beta^2I=0\). As \(a\to0^-\) the least stable network mode, set by the Laplacian spectrum, dominates \(\Sigma\), and FC inherits the large-scale structure of the connectome. That is why the model, and apparently the brain, is most informative near criticality.</p>
+  </div></details>
+</div></section>
+
+<section class="band alt" id="epilepsy"><div class="wrap">
+  <p class="kick reveal"><b>4</b>Epilepsy surgery</p>
+  <h2 class="reveal">Which cut stops the seizure?</h2>
+  <div class="grid2">
+    <div class="reveal">
+      <p>About a third of people with epilepsy do not respond to drugs. For them, surgery removes the epileptogenic zone (EZ), the tissue where seizures start. The hard part is that seizures do not stay there: they recruit a propagation zone through the connectome. The Virtual Epileptic Patient approach (Jirsa et al., 2017) simulates this with one Epileptor per region, reduced to two variables (Proix et al., 2014):</p>
+      <div class="eq">$$\begin{aligned}\dot x_{1,i}&=1-x_{1,i}^3-2x_{1,i}^2-z_i+I_1\\ \tau_0\,\dot z_i&=4\,(x_{1,i}-x_{0,i})-z_i-K\sum_j C_{ij}\,(x_{1,j}-x_{1,i})\end{aligned}$$</div>
+      <p>\(x_1\) is fast activity, \(z\) a slow permittivity variable, and \(x_0\) the excitability of each region. An isolated region seizes when \(x_0>x_{0c}\approx-2.05\). Here the EZ has \(x_0=-1.4\) and every other region the value set by the slider: below threshold, but recruitable if enough of its input comes from seizing neighbours. \(C_{ij}\) is region \(i\)'s share of input from \(j\).</p>
+      <label class="small" for="ez">Epileptogenic zone</label>
+      <select id="ez"><option value="mtl">Left mesial temporal (entorhinal and parahippocampal)</option><option value="ofc">Right orbitofrontal</option><option value="mot">Left precentral (motor)</option><option value="par">Right superior parietal</option></select>
+      <div class="ctl"><label for="ex"><span>Healthy excitability x₀</span><input type="range" id="ex" min="-2.3" max="-2.06" step="0.01" value="-2.12"><output for="ex"></output></label>
+      <label for="ek"><span>Coupling K</span><input type="range" id="ek" min="0" max="4" step="0.1" value="2"><output for="ek"></output></label></div>
+      <p class="small" style="margin-bottom:6px">Surgery</p>
+      <div class="seg" id="surg" role="group" aria-label="Surgical option"><button type="button" data-s="none" aria-pressed="true">None</button><button type="button" data-s="ez" aria-pressed="false">Resect EZ</button><button type="button" data-s="part" aria-pressed="false">Partial resection</button><button type="button" data-s="wrong" aria-pressed="false">Wrong target</button><button type="button" data-s="cc" aria-pressed="false">Callosotomy</button><button type="button" data-s="best" aria-pressed="false">Best single disconnection</button><button type="button" data-s="theatre" aria-pressed="false">Use theatre lesion</button></div>
+      <p class="verdict" id="verdict"></p>
+      <p id="etxt"></p>
+    </div>
+    <div class="reveal">
+      <div class="two"><div class="stage"><canvas id="eax" aria-label="Top view of seizure onset time in each region"></canvas></div><div class="stage"><canvas id="esg" aria-label="Side view of seizure onset time in each region"></canvas></div></div>
+      <div class="cbar" id="ebar" style="height:10px;border-radius:5px;margin:8px 0 4px"></div><div class="small" style="display:flex;justify-content:space-between"><span>recruited first</span><span>recruited last</span></div>
+      <div class="stage" style="margin-top:12px"><canvas id="eras" aria-label="Activity of every region over time, sorted by onset"></canvas></div>
+      <p class="small">Each row is one region's fast variable \(x_1(t)\), sorted by onset time; bright bands are seizures. Unrecruited regions are at the bottom.</p>
+    </div>
+  </div>
+  <details class="deep reveal"><summary>Go deeper: how a seizure starts and stops in the Epileptor</summary><div>
+    <p>The full Epileptor has five variables on three time scales (Jirsa et al., 2014). Its fast subsystem is bistable between a resting fixed point and a large-amplitude oscillation, and the slow variable \(z\) moves it back and forth. Seizure onset is a saddle-node bifurcation, where the resting state disappears, and offset is a homoclinic bifurcation of the oscillation; this "square-wave burster" class matches the amplitude and frequency changes seen in most human seizure recordings. Averaging out the oscillation leaves the two-variable form above, which keeps the onset and offset and makes large networks cheap to simulate.</p>
+    <p>Coupling through \(z\) (permittivity) rather than through \(x_1\) reproduces a key observation: recruitment of a distant region is not instantaneous but follows a delay that depends on how far that region sits below threshold and how much input it receives (Proix et al., 2014). In the clinic, patient-specific versions use the patient's own tractography and fit \(x_0\) to stereo-EEG, and are being tested prospectively in the EPINOV trial.</p>
+    <p><b>Limits of this demonstration.</b> It uses a group-average connectome, cortical regions only (no hippocampus, amygdala or thalamus), so entorhinal and parahippocampal cortex stand in for the mesial temporal lobe. The coupling normalisation means that removing healthy tissue also removes damping input to its neighbours, which is why a wrong resection can make spread worse here. The model shows mechanisms; it does not plan surgery.</p>
+  </div></details>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2 class="reveal">References</h2>
+  <ol class="refs reveal">
+    <li>Alstott J, Breakspear M, Hagmann P, Cammoun L, Sporns O (2009). Modeling the impact of lesions in the human brain. <i>PLoS Comput Biol</i> 5:e1000408. doi:10.1371/journal.pcbi.1000408</li>
+    <li>Carrera E, Tononi G (2014). Diaschisis: past, present, future. <i>Brain</i> 137:2408–2422. doi:10.1093/brain/awu101</li>
+    <li>Catani M, ffytche DH (2005). The rises and falls of disconnection syndromes. <i>Brain</i> 128:2224–2239. doi:10.1093/brain/awh622</li>
+    <li>Deco G, Kringelbach ML, Jirsa VK, Ritter P (2017). The dynamics of resting fluctuations in the brain: metastability and its dynamical cortical core. <i>Sci Rep</i> 7:3095. doi:10.1038/s41598-017-03073-5</li>
+    <li>Gazzaniga MS (2005). Forty-five years of split-brain research and still going strong. <i>Nat Rev Neurosci</i> 6:653–659. doi:10.1038/nrn1723</li>
+    <li>Geschwind N (1965). Disconnexion syndromes in animals and man. <i>Brain</i> 88:237–294. doi:10.1093/brain/88.2.237</li>
+    <li>Honey CJ, Sporns O (2008). Dynamical consequences of lesions in cortical networks. <i>Hum Brain Mapp</i> 29:802–809. doi:10.1002/hbm.20579</li>
+    <li>Jirsa VK, Stacey WC, Quilichini PP, Ivanov AI, Bernard C (2014). On the nature of seizure dynamics. <i>Brain</i> 137:2210–2230. doi:10.1093/brain/awu133</li>
+    <li>Jirsa VK, Proix T, Perdikis D, et al. (2017). The Virtual Epileptic Patient: individualized whole-brain models of epilepsy spread. <i>NeuroImage</i> 145:377–388 (online 2016). doi:10.1016/j.neuroimage.2016.04.049</li>
+    <li>Proix T, Bartolomei F, Chauvel P, Bernard C, Jirsa VK (2014). Permittivity coupling across brain regions determines seizure recruitment in partial epilepsy. <i>J Neurosci</i> 34:15009–15021. doi:10.1523/JNEUROSCI.1570-14.2014</li>
+    <li>Wiebe S, Blume WT, Girvin JP, Eliasziw M (2001). A randomized, controlled trial of surgery for temporal-lobe epilepsy. <i>N Engl J Med</i> 345:311–318. doi:10.1056/NEJM200108023450501</li>
+    <li>Yeh F-C (2022). Population-based tract-to-region connectome of the human brain and its hierarchical topology. <i>Nat Commun</i> 13:4933. doi:10.1038/s41467-022-32595-4</li>
+  </ol>
+</div></section>
+
+<script src="vendor/katex/katex.min.js"></script>
+<script src="vendor/katex/auto-render.min.js"></script>
+<script src="js/core.js"></script>
+<script type="module">
+import * as g from './js/graph.js';
+import {hopf,epileptor} from './js/netdyn.js';
+import {loadHuman,brainScene,brainMap,matrixPlot,ramp,hex,nice,short,lobeOf} from './js/brainnet.js';
+const $=s=>document.querySelector(s);
+let D;try{D=await loadHuman()}catch(e){$('#ld').textContent='Could not load the data: '+e.message;throw e}
+$('#ld').remove();
+const {H,Ls,N}=D,R=H.regions,T=H.tracts,A0=g.dense(H.W),te=Ls.te,id=n=>R.indexOf(n);
+const s0=g.strength(A0);let wmax=0;for(const v of A0)wmax=Math.max(wmax,v);const TOT=s0.reduce((a,b)=>a+b)/2;
+const P0=g.apsp(A0),E0=g.efficiency(A0,P0),nE0=g.nodalEff(A0,P0),Q0=g.communities(A0,12).Q;
+const tlabel=t=>t.label.replace(/ L( |$)/,' left$1').replace(/ R( |$)/,' right$1').replace(/^Corpus Callosum /,'Corpus callosum: ').replace(/^Anterior Commissure /,'Anterior commissure: ');
+/* state */
+const L={dead:new Uint8Array(N),cut:new Set()};let tapRes=true;
+function lesioned(dead=L.dead,cut=L.cut){const B=A0.slice();for(const [t,i,j,n] of te)if(cut.has(t)){B[i*N+j]-=n;B[j*N+i]-=n}for(let i=0;i<N;i++)if(dead[i])for(let j=0;j<N;j++){B[i*N+j]=0;B[j*N+i]=0}return B}
+/* tract selector: tracts that carry at least one region-to-region connection */
+const tcount=new Map();for(const [t,i,j,n] of te)tcount.set(t,(tcount.get(t)||0)+n);
+const groups={Association:'Association',Commissure:'Commissural'};
+$('#tsel').innerHTML=Object.entries(groups).map(([k,lab])=>`<optgroup label="${lab}">${[...tcount.keys()].filter(t=>T[t].g===k).sort((a,b)=>tlabel(T[a])<tlabel(T[b])?-1:1).map(t=>`<option value="${t}">${M.esc(tlabel(T[t]))} (${tcount.get(t)})</option>`).join('')}</optgroup>`).join('');
+const opts=[...Array(N).keys()].sort((a,b)=>nice(R[a])<nice(R[b])?-1:1).map(i=>`<option value="${i}">${M.esc(nice(R[i]))}</option>`).join('');
+$('#ra').innerHTML=opts;$('#rb').innerHTML=opts;$('#ra').value=id('left_pars_opercularis');$('#rb').value=id('left_superior_temporal');
+const S=brainScene($('#g3'),D,{onPick:i=>{if(i<0)return;if(tapRes){L.dead[i]^=1;showCase(null);update()}else{$('#ra').value=i;update()}}});
+document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>S.view(b.dataset.v)));
+const rgb=n=>M.rgb(n).map(x=>x/255);
+const stat=(lab,v,sub,cls='')=>`<div><span>${lab}</span><b class="${cls}">${v}</b><span>${sub||''}</span></div>`;
+let cur=null;
+function update(){const B=lesioned(),P=g.apsp(B),E=g.efficiency(B,P),nE=g.nodalEff(B,P),alive=Uint8Array.from(L.dead,d=>d?0:1);
+  const comp=g.components(B,alive),lost=(TOT-B.reduce((a,b)=>a+b)/2);let cutE=0;for(let i=0;i<N;i++)for(let j=i+1;j<N;j++)if(A0[i*N+j]>0&&B[i*N+j]<=0)cutE++;
+  const dE=new Float64Array(N);let mx=0,dia=0;for(let i=0;i<N;i++){if(!alive[i]||!nE0[i])continue;dE[i]=(nE[i]-nE0[i])/nE0[i];mx=Math.max(mx,Math.abs(dE[i]));if(dE[i]<-.1)dia++}
+  const dv=ramp('div'),sc=Math.max(.15,mx);S.nodes(i=>dv(dE[i]/sc),i=>.75+.5*Math.min(1,Math.abs(dE[i])/sc),alive);
+  const ink=document.documentElement.dataset.mode==='dark'?rgb('cy'):rgb('ink'),pk=rgb('pk'),Ed=[];
+  for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){const w0=A0[i*N+j];if(!w0)continue;const w=B[i*N+j],a=Math.sqrt(w0/wmax);if(w<w0)Ed.push([i,j,...pk,.25+.6*a*(1-w/w0)]);else Ed.push([i,j,...ink,.04+.18*a])}
+  S.edges(Ed);
+  const ra=+$('#ra').value,rb=+$('#rb').value,r0=g.route(P0,ra,rb),r1=alive[ra]&&alive[rb]?g.route(P,ra,rb):null;S.route(r1,rgb('au'));
+  const hop=r=>r?(r.length-1)+(r.length===2?' step':' steps'):'no route';
+  $('#rtxt').innerHTML=`Intact: ${hop(r0)} via ${r0?r0.slice(1,-1).map(i=>M.esc(short(R[i]))).join(', ')||'a direct connection':'none'}, length ${P0.D[ra*N+rb].toFixed(3)}.<br>Now: ${r1?`${hop(r1)}${r1.length>2?' via '+r1.slice(1,-1).map(i=>M.esc(short(R[i]))).join(', '):', direct'}, length ${P.D[ra*N+rb].toFixed(3)} (${P.D[ra*N+rb]>P0.D[ra*N+rb]+1e-9?'+'+(100*(P.D[ra*N+rb]/P0.D[ra*N+rb]-1)).toFixed(0)+'%':'unchanged'})`:'<b>disconnected</b>'}.`;
+  const nd=L.dead.reduce((a,b)=>a+b),Q=nd+L.cut.size?g.modularity(B,g.communities(B,6).memb):Q0;
+  $('#lstats').innerHTML=stat('Streamlines cut',lost.toFixed(0),(100*lost/TOT).toFixed(1)+'% of all',lost?'bad':'')+stat('Connections lost',cutE,'of 440',cutE?'bad':'')+stat('Global efficiency',(100*E/E0).toFixed(1)+'%','of intact',E<E0-1e-9?'bad':'')
+    +stat('Regions remote-affected',dia,'intact regions losing >10% efficiency',dia?'bad':'')+stat('Largest connected piece',comp.giant,'of '+(N-nd)+' remaining')+stat('Modularity Q',Q.toFixed(3),'intact '+Q0.toFixed(3));
+  $('#dead').innerHTML=nd?'Resected: '+[...Array(N).keys()].filter(i=>L.dead[i]).map(i=>M.esc(short(R[i]))).join(', '):'No region resected.';
+  $('#chips').innerHTML=[...L.cut].map(t=>`<button type="button" data-t="${t}" aria-label="Restore ${M.esc(tlabel(T[t]))}">${M.esc(tlabel(T[t]))} ×</button>`).join('');
+  $('#lbar').style.background=`linear-gradient(90deg,${hex(dv(-1))},${hex(dv(0))},${hex(dv(1))})`;
+  cur={B,alive};drawCost();fdirty=true;if(fvis)runF();if(surg==='theatre')runE()}
+$('#tcut').addEventListener('click',()=>{L.cut.add(+$('#tsel').value);showCase(null);update()});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;L.cut.delete(+b.dataset.t);update()});
+$('#reset').addEventListener('click',()=>{L.dead.fill(0);L.cut.clear();showCase(null);update()});
+for(const [b,v] of [['#tapres',true],['#tapinfo',false]])$(b).addEventListener('click',()=>{tapRes=v;$('#tapres').setAttribute('aria-pressed',v);$('#tapinfo').setAttribute('aria-pressed',!v);$('#g3').style.cursor=v?'crosshair':'grab'});
+$('#ra').addEventListener('change',update);$('#rb').addEventListener('change',update);
+/* single-region cost */
+const cost=[...Array(N).keys()].map(i=>{const d=new Uint8Array(N);d[i]=1;return [i,1-g.efficiency(lesioned(d,new Set()))/E0]}).sort((a,b)=>b[1]-a[1]);
+const cc=M.canvas($('#cost'),w=>Math.min(420,Math.max(320,w*.75)));
+function drawCost(){const q=cc.ctx;q.clearRect(0,0,cc.w,cc.h);const n=16,mx=cost[0][1],l=Math.min(170,cc.w*.42),bh=(cc.h-24)/n;q.font='12.5px Inter,sans-serif';
+  cost.slice(0,n).forEach(([i,v],k)=>{const y=6+k*bh,w=(cc.w-l-56)*v/mx;q.fillStyle=L.dead[i]?M.C.pk:M.C.cy;q.fillRect(l,y+3,w,bh-7);q.fillStyle=M.C.ink;q.textAlign='right';q.fillText(short(R[i]),l-8,y+bh/2+4);q.textAlign='left';q.fillStyle=M.C.mute;q.fillText((100*v).toFixed(1)+'%',l+w+6,y+bh/2+4)});
+  const med=cost[Math.floor(N/2)][1];q.fillStyle=M.C.mute;q.textAlign='left';q.fillText(`median region: ${(100*med).toFixed(1)}%`,l,cc.h-6)}
+$('#cost').addEventListener('click',e=>{const r=e.target.getBoundingClientRect(),k=Math.floor((e.clientY-r.top-6)/((cc.h-24)/16));if(k>=0&&k<16){L.dead[cost[k][0]]=1;showCase(null);update();$('#g3').scrollIntoView({behavior:'smooth',block:'center'})}});
+new ResizeObserver(()=>{cc.fit();drawCost()}).observe(cc.el);
+/* cases */
+const fam=re=>T.map((t,i)=>re.test(t.id)?i:-1).filter(i=>i>=0);
+const CASES={
+ split:{t:'Split brain',run:()=>{fam(/^Commissure_CorpusCallosum/).forEach(t=>L.cut.add(t));$('#ra').value=id('left_superior_frontal');$('#rb').value=id('right_superior_frontal')},
+  txt:'All corpus callosum streamlines are cut. Global efficiency falls by about 14%, less than you might expect, because the anterior commissure still links the occipital and temporal lobes. But the two superior frontal gyri, directly joined by 76 callosal streamlines, can now only reach each other by a long detour through the occipital lobes, and in the model below interhemispheric functional connectivity collapses.'},
+ arc:{t:'Conduction aphasia',run:()=>{fam(/ArcuateFasciculusL$/).forEach(t=>L.cut.add(t));$('#ra').value=id('left_pars_opercularis');$('#rb').value=id('left_superior_temporal')},
+  txt:'The left arcuate fasciculus is cut. Broca\'s area (pars opercularis) and Wernicke\'s area (posterior superior temporal) are still connected, but the shortest route between them changes and lengthens: language comprehension and production survive, direct repetition does not.'},
+ hub:{t:'A hub lesion',run:()=>{L.dead[cost[0][0]]=1},txt:'The region whose removal costs the most efficiency is resected. Look at the number of intact regions that lose more than 10% of their own efficiency: damage spreads through the network even though no tissue was touched there.'},
+ mtl:{t:'Left mesial temporal resection',run:()=>{['left_entorhinal','left_parahippocampal'].forEach(n=>L.dead[id(n)]=1);$('#ra').value=id('left_inferior_temporal');$('#rb').value=id('left_posterior_cingulate')},
+  txt:'Entorhinal and parahippocampal cortex are removed, as in temporal lobe epilepsy surgery. The global cost is small because these are not hubs, which is part of why the operation is tolerated; section 4 shows what it does to seizures.'}};
+function showCase(k){const c=$('#case');if(!k){c.hidden=true;return}c.hidden=false;c.innerHTML=`<h3>${CASES[k].t}</h3><p class="case">${CASES[k].txt}</p>`}
+document.querySelectorAll('[data-case]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.case;L.dead.fill(0);L.cut.clear();CASES[k].run();showCase(k);update();$('#theatre').scrollIntoView({behavior:'smooth'})}));
+
+/* ---------- 3. function: Hopf model ---------- */
+const ordF=[...Array(N).keys()].sort((a,b)=>(R[a][0]<R[b][0]?-1:R[a][0]>R[b][0]?1:0)||(lobeOf(R[a])<lobeOf(R[b])?-1:lobeOf(R[a])>lobeOf(R[b])?1:0));
+const fm=[matrixPlot($('#fc0')),matrixPlot($('#fc1')),matrixPlot($('#fc2'))],fax=brainMap($('#fax'),D,{view:'axial'}),ftr=M.canvas($('#ftr'),w=>w*1.05);
+let fdirty=true,fvis=false,F0=null,Fkey='';
+const hem=i=>R[i].startsWith('left')?0:1;
+const interFC=(F,al)=>{let s=0,c=0;for(let i=0;i<N;i++)for(let j=0;j<N;j++)if(hem(i)!==hem(j)&&al[i]&&al[j]){s+=F[i*N+j];c++}return s/c};
+const scfc=(B,F)=>{const x=[],y=[];for(let i=0;i<N;i++)for(let j=i+1;j<N;j++)if(B[i*N+j]>0){x.push(Math.log(B[i*N+j]));y.push(F[i*N+j])}return g.pearson(x,y)};
+function runF(){if(!cur)return;fdirty=false;const G=+$('#hg').value,a=+$('#ha').value,key=G+'|'+a;
+  const keep=[id('left_superior_frontal'),id('right_superior_frontal'),id('left_lateral_occipital'),id('right_lateral_occipital')];
+  if(key!==Fkey){F0=hopf(A0.map(v=>v/wmax*.2),{G,a,T:600,keep});Fkey=key}
+  const F1=hopf(cur.B.map(v=>v/wmax*.2),{G,a,T:600,keep,alive:cur.alive});const al=cur.alive,dF=new Float64Array(N*N);
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++)dF[i*N+j]=al[i]&&al[j]&&i!==j?F1.FC[i*N+j]-F0.FC[i*N+j]:0;
+  const dv=ramp('div'),F0m=F0.FC.map((v,k)=>k%(N+1)===0?0:v),F1m=F1.FC.map((v,k)=>{const i=Math.floor(k/N),j=k%N;return i===j||!al[i]||!al[j]?0:v});
+  fm[0].draw(F0m,N,{order:ordF,col:v=>hex(dv(v/.6))});fm[1].draw(F1m,N,{order:ordF,col:v=>hex(dv(v/.6))});fm[2].draw(dF,N,{order:ordF,col:v=>hex(dv(v/.3))});
+  const nodal=new Float64Array(N);let mx=0;for(let i=0;i<N;i++){let s=0;for(let j=0;j<N;j++)s+=dF[i*N+j];nodal[i]=al[i]?s/(N-1):0;mx=Math.max(mx,Math.abs(nodal[i]))}
+  fax.draw({color:i=>hex(dv(nodal[i]/Math.max(.02,mx))),alive:al,size:i=>.8+.6*Math.abs(nodal[i])/Math.max(.02,mx),label:'Δ mean FC per region'});
+  const top=[...Array(N).keys()].filter(i=>al[i]).sort((x,y)=>nodal[x]-nodal[y]).slice(0,4);
+  const i0=interFC(F0.FC,new Uint8Array(N).fill(1)),i1=interFC(F1.FC,al);
+  $('#fstats').innerHTML=stat('Interhemispheric FC',i1.toFixed(2),'intact '+i0.toFixed(2),i1<i0-.03?'bad':'')+stat('Structure–function r',scfc(cur.B,F1.FC).toFixed(2),'intact '+scfc(A0,F0.FC).toFixed(2));
+  $('#ftxt').innerHTML=L.dead.some(x=>x)||L.cut.size?`Largest FC losses among surviving regions: ${top.map(i=>M.esc(short(R[i]))+' ('+nodal[i].toFixed(3)+')').join(', ')}.`:'No lesion yet: operate in section 1 or load a case, and the lesioned simulation updates here.';
+  const q=ftr.ctx;q.clearRect(0,0,ftr.w,ftr.h);const nT=Math.min(300,F1.T),h=ftr.h/4,cols=['cy','au','cy','au'],nm=['L sup. frontal','R sup. frontal','L lat. occipital','R lat. occipital'];
+  F1.traces.forEach((tr,k)=>{let m=1e-6;for(let t=0;t<nT;t++)m=Math.max(m,Math.abs(tr[t]));M.line(q,Array.from({length:nT},(_,t)=>[t/(nT-1)*ftr.w,h*k+h/2-tr[t]/m*h*.4]),M.C[cols[k]],1.4);q.fillStyle=M.C.mute;q.font='12px Inter';q.fillText(nm[k]+(al[keep[k]]?'':' (resected)'),6,h*k+14)});}
+const fsec=$('#function');new IntersectionObserver(es=>{fvis=es[0].isIntersecting;if(fvis&&fdirty)runF()}).observe(fsec);
+M.slider('hg',()=>{if(cur){fdirty=true;if(fvis)runF()}},v=>v.toFixed(2));M.slider('ha',()=>{if(cur){fdirty=true;if(fvis)runF()}},v=>v.toFixed(3));
+addEventListener('palette',()=>{fdirty=true;if(fvis)runF();update()});
+
+/* ---------- 4. epilepsy: network Epileptor ---------- */
+const EZ={mtl:{ez:['left_entorhinal','left_parahippocampal'],wrong:'left_lateral_occipital'},ofc:{ez:['right_lateral_orbitofrontal','right_medial_orbitofrontal'],wrong:'right_superior_parietal'},
+  mot:{ez:['left_precentral'],wrong:'left_lateral_occipital'},par:{ez:['right_superior_parietal'],wrong:'right_lateral_orbitofrontal'}};
+const eax=brainMap($('#eax'),D,{view:'axial'}),esg=brainMap($('#esg'),D,{view:'sag'}),er=M.canvas($('#eras'),w=>Math.min(320,w*.62));
+let surg='none',best=null,last=null;
+const sim=(dead,cut,ezI)=>{const x0=new Array(N).fill(+$('#ex').value);ezI.forEach(i=>x0[i]=-1.4);const B=lesioned(dead,cut);const C=B.map((v,k)=>{const i=Math.floor(k/N);return s0[i]?v/s0[i]:0});
+  return epileptor(C,x0,{K:+$('#ek').value,tau0:50,T:600,alive:Uint8Array.from(dead,d=>d?0:1),rec:2})};
+const count=r=>[...r.onset].filter(v=>v<Infinity).length;
+function runE(){const P=EZ[$('#ez').value],ezI=P.ez.map(id),dead=new Uint8Array(N),cut=new Set();let note='';
+  if(surg==='ez')ezI.forEach(i=>dead[i]=1);
+  if(surg==='part'){if(ezI.length>1){dead[ezI[0]]=1;note=`Only ${short(R[ezI[0]])} is removed; ${ezI.slice(1).map(i=>short(R[i])).join(', ')} stays.`}else note='This zone is a single region, so a partial resection is the same as a full one.';if(ezI.length===1)dead[ezI[0]]=1}
+  if(surg==='wrong'){dead[id(P.wrong)]=1;note=`${nice(P.wrong)} is resected instead of the epileptogenic zone.`}
+  if(surg==='cc')fam(/^Commissure_CorpusCallosum/).forEach(t=>cut.add(t));
+  if(surg==='theatre'){dead.set(L.dead);L.cut.forEach(t=>cut.add(t));note='Using the lesion from the operating theatre.'}
+  if(surg==='best'){const key=$('#ez').value+$('#ex').value+$('#ek').value;if(!best||best.key!==key){const cand=[...new Set(te.filter(([t,i,j])=>ezI.includes(i)||ezI.includes(j)).map(x=>x[0]))];
+      best={key,res:cand.map(t=>[t,count(sim(dead,new Set([t]),ezI))]).sort((a,b)=>a[1]-b[1])}}
+    cut.add(best.res[0][0]);note=`Tried cutting each of the ${best.res.length} tracts that leave the epileptogenic zone; the best is ${tlabel(T[best.res[0][0]])}.`}
+  const r=sim(dead,cut,ezI),n=count(r),base=surg==='none'?n:count(sim(new Uint8Array(N),new Set(),ezI));last={r,dead,ezI};
+  const alive=Uint8Array.from(dead,d=>d?0:1);const ezAlive=ezI.filter(i=>alive[i]);const nz=[...Array(N).keys()].filter(i=>r.onset[i]<Infinity&&!ezI.includes(i)).length;
+  let v,cls;if(n===0){v='Seizure free';cls='gr'}else if(nz===0){v='Seizures stay in the epileptogenic zone';cls='au'}else if(n>=N-5-dead.reduce((a,b)=>a+b)){v='Generalised seizure';cls='pk'}else{v=`Spreads to ${nz} region${nz>1?'s':''}`;cls='pk'}
+  $('#verdict').innerHTML=`<span style="color:var(--${cls})">${v}</span>`;
+  $('#etxt').textContent=`${n} of ${N-dead.reduce((a,b)=>a+b)} remaining regions seize${surg!=='none'?` (without surgery: ${base})`:''}. ${note}`;
+  drawE()}
+function drawE(){if(!last)return;const {r,dead,ezI}=last,on=[...Array(N).keys()].filter(i=>r.onset[i]<Infinity),tmax=Math.max(1,...on.map(i=>r.onset[i]));const seq=ramp('seq'),rk=new Map(on.slice().sort((a,b)=>r.onset[a]-r.onset[b]).map((i,k)=>[i,on.length>1?k/(on.length-1):0]));
+  const col=i=>r.onset[i]<Infinity?hex(seq(rk.get(i))):M.a('mute',.35);const opt={color:col,alive:Uint8Array.from(dead,d=>d?0:1),ring:i=>ezI.includes(i),size:i=>r.onset[i]<Infinity?1.15:.8};
+  eax.draw({...opt,label:'seizure onset'});esg.draw(opt);$('#ebar').style.background=`linear-gradient(90deg,${[0,.33,.66,1].map(v=>hex(seq(v))).join(',')})`;
+  const q=er.ctx;q.clearRect(0,0,er.w,er.h);q.fillStyle=M.C.stage;q.fillRect(0,0,er.w,er.h);
+  const ord=[...Array(N).keys()].filter(i=>!dead[i]).sort((a,b)=>r.onset[a]-r.onset[b]),rh=(er.h-22)/ord.length,cw=er.w/r.T,hot=M.rgb('pk'),bg=M.rgb('stage');
+  const img=q.createImageData(Math.max(1,Math.round(er.w)),1);
+  ord.forEach((i,k)=>{for(let t=0;t<r.T;t++){const x=r.X[t*N+i];const a=Math.max(0,Math.min(1,(x+1.8)/2.2));q.fillStyle=`rgb(${bg.map((b,c)=>Math.round(b+(hot[c]-b)*a)).join(',')})`;q.fillRect(t*cw,k*rh,Math.ceil(cw),Math.ceil(rh))}});
+  q.fillStyle=M.C.mute;q.font='12px Inter';q.fillText('time →',er.w-50,er.h-6);q.fillText(`${on.length} recruited (top) · ${ord.length-on.length} not recruited`,6,er.h-6)}
+$('#surg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;surg=b.dataset.s;for(const x of b.parentNode.children)x.setAttribute('aria-pressed',x===b);runE()});
+$('#ez').addEventListener('change',runE);M.slider('ex',()=>{if(last)runE()},v=>v.toFixed(2));M.slider('ek',()=>{if(last)runE()},v=>v.toFixed(1));
+for(const c of [er])new ResizeObserver(()=>{c.fit();drawE()}).observe(c.el);addEventListener('palette',drawE);
+update();runE();
+</script>
+</body>
+</html>

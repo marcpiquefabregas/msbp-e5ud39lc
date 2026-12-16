@@ -8,7 +8,9 @@ const PAGES=[
  ['circuits.html','Circuits'],
  ['connectome.html','Worm'],
  ['tractography.html','Human brain'],
+ ['networks.html','Networks'],
  ['disease.html','Disease'],
+ ['lesions.html','Lesions'],
  ['mathlab.html','Math Lab'],
  ['poster.html','Poster']];
 const here=(location.pathname.split('/').pop()||'index.html');

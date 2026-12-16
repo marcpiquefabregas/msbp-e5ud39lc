@@ -26,3 +26,7 @@ Segments are stored as int16 (micrometres × 10), six values per segment.
 ## Libraries and fonts
 
 three.js (MIT), KaTeX (MIT): licence files in `vendor/`. Inter and Space Grotesk: SIL Open Font License 1.1.
+
+
+## lesion.json
+For every streamline of the HCP-1065 atlas whose two ends fall in different DKT regions: `te` lists `[tract index, region i, region j, streamline count]` (i < j), so that cutting a tract removes exactly its streamlines from the regional connectome; the counts sum to `human.json` W. `D` is the Euclidean distance between region centroids in mm. Same licence as the atlas (CC BY-SA 4.0).
