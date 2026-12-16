@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Multi-Scale Brain Physics</title>
+<meta name="claude:search" content="An interactive science website on how collective behaviour emerges in nervous systems, from chemical signalling to whole human brains, using dynamical systems. Visitors rotate a real 3D worm nervous system, explore human tractography, play with live simulations of synchrony, bifurcations and chaos, and read derivations and theorems. Minimal light design with a palette menu offering light, high-contrast and dark colour schemes.">
+<meta name="description" content="How collective phenomena emerge from complex dynamical systems across scales of the nervous system: interactive models, real connectomes and tractography, and the mathematics behind them.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 30 30%22%3E%3Crect width=%2230%22 height=%2230%22 rx=%227%22 fill=%22%230b1220%22/%3E%3Ccircle cx=%229%22 cy=%2211%22 r=%223%22 fill=%22%23ffc857%22/%3E%3Ccircle cx=%2220%22 cy=%229%22 r=%222.6%22 fill=%22%234fd1e8%22/%3E%3Ccircle cx=%2221%22 cy=%2220%22 r=%223%22 fill=%22%23ff7a9c%22/%3E%3Ccircle cx=%2210%22 cy=%2220%22 r=%222.4%22 fill=%22%234fd1e8%22/%3E%3C/svg%3E">
+<script src="js/palette.js"></script>
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<style>
+.hero{position:relative;min-height:min(90vh,860px);display:flex;align-items:center;overflow:hidden;border-bottom:1px solid var(--line);background:var(--bg)}
+#worm{position:absolute;inset:0}
+.hero::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,var(--bg) 0%,color-mix(in srgb,var(--bg) 80%,transparent) 36%,transparent 60%)}
+@media(min-width:901px){#worm{left:34%}}
+.hero .wrap{position:relative;z-index:2;width:100%;padding-block:clamp(40px,6vw,80px);pointer-events:none}
+.hero .wrap>*{pointer-events:auto}
+.hero h1{max-width:13ch;font-size:clamp(38px,5.4vw,72px)}
+.hero .lead{max-width:44ch}
+.hero .by{font:600 16px Inter;color:var(--ink)}
+.hero .by span{color:var(--mute);font-weight:400}
+.hero .hint{position:absolute;right:max(20px,4vw);bottom:22px;z-index:2;font-size:13px;color:var(--mute);text-align:right;max-width:32ch}
+.hero .lgd{margin-top:18px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.cta a{display:inline-flex;align-items:center;min-height:46px;padding:10px 18px;border-radius:10px;font-weight:500;text-decoration:none;border:1px solid var(--line);color:var(--ink);background:var(--card)}
+.cta a.p{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#ld{position:absolute;right:20%;top:50%;color:var(--mute);font-size:14px;z-index:1}
+@media(max-width:700px){.hero{min-height:100svh}#worm{opacity:.5}.hero::after{background:color-mix(in srgb,var(--bg) 55%,transparent)}.hero .hint{display:none}}
+</style>
+</head>
+<body>
+<section class="hero">
+  <div id="worm" aria-label="Rotating 3D model of the complete nervous system of the worm C. elegans: 302 neurons with their real shapes, flashing as activity spreads through the real wiring diagram"></div>
+  <div id="ld">Loading the worm's 302 neurons…</div>
+  <div class="wrap">
+    <p class="kick">Multi-scale physics of the nervous system</p>
+    <h1>How a brain emerges from many simple parts</h1>
+    <p class="lead">Collective phenomena, such as rhythms, synchrony, memories, seizures, arise when many interacting units follow simple dynamical laws. This site follows that idea from chemical signals to the human connectome, with live models, real data and the mathematics underneath.</p>
+    <p class="by">Marc Piqué Fàbregas <span>· NanoBioMedicine2026, Barcelona</span></p>
+    <div class="legend lgd"><span><i style="background:var(--cy)"></i>Sensory</span><span><i style="background:var(--au)"></i>Interneuron</span><span><i style="background:var(--pk)"></i>Motor</span><span><i style="background:var(--vi)"></i>Pharyngeal</span></div>
+    <div class="cta"><a class="p" href="emergence.html">Start the climb</a><a href="mathlab.html">Go straight to the Math Lab</a><a href="poster.html">From the poster</a></div>
+  </div>
+  <p class="hint">The real nervous system of <i>C. elegans</i>, 302 neurons. Flashes are a live excitable-network simulation on its real wiring. Drag to rotate.</p>
+</section>
+
+<style>
+.clocks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:30px}
+.clocks .card b{display:block;font:500 24px var(--head);color:var(--ink);margin-bottom:4px}
+.clocks .card .t{font:600 15px Inter;margin-bottom:10px}
+@media(max-width:900px){.clocks{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band">
+  <div class="wrap">
+    <div class="grid2">
+      <div class="reveal">
+        <p class="kick">The idea</p>
+        <h2>One brain, three clocks</h2>
+        <p class="lead">A nervous system is a dynamical system living on a graph, and that graph keeps changing. Activity moves in milliseconds, learning reshapes the wiring over minutes to days, disease shifts the parameters over years.</p>
+        <p>Because these clocks are so far apart, each slow variable looks frozen to the fast one, and the fast one looks averaged to the slow one. This separation of time-scales is what lets us study a brain one level at a time, and it is also why a slow drift can suddenly flip the fast dynamics through a <a href="mathlab.html#bifurcations">bifurcation</a>.</p>
+      </div>
+      <div class="reveal">
+        <div class="eq">$$\underbrace{\dot{\mathbf x}=F(\mathbf x;W,\theta)}_{\text{activity}}\qquad\underbrace{\dot W=\varepsilon\,G(\mathbf x,W)}_{\text{plasticity}}\qquad\underbrace{\dot\theta=\varepsilon^2H(\theta,W)}_{\text{structure, disease}}$$</div>
+        <p class="small">\(\varepsilon\ll1\). \(\mathbf x\): firing rates or voltages; \(W\): synaptic weights, the connectome; \(\theta\): slow biological parameters (excitability, protein load). A conceptual frame used throughout the site, in the spirit of fast–slow systems such as the Epileptor model of seizures (Jirsa et al., 2014).</p>
+      </div>
+    </div>
+    <div class="clocks">
+      <div class="card reveal"><p class="t cy">Milliseconds</p><b>Activity</b>Spikes, rhythms and synchrony on a fixed network. Studied with phase planes, limit cycles and mean-field theory.</div>
+      <div class="card reveal"><p class="t au">Minutes to days</p><b>Plasticity</b>Hebbian and spike-timing rules carve attractors, the mathematical form of a memory.</div>
+      <div class="card reveal"><p class="t pk">Months to years</p><b>Structure and disease</b>Proteins spread along the connectome, inhibition fades, and the system drifts towards a tipping point.</div>
+    </div>
+  </div>
+</section>
+
+<style>
+.ladder{display:grid;gap:0;margin-top:30px;border-top:1px solid var(--line)}
+.rung{display:grid;grid-template-columns:3.2em minmax(0,1.1fr) minmax(0,1.4fr) auto;gap:18px;align-items:center;padding:18px 4px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;text-decoration:none;color:var(--ink2);transition:border-color .2s,transform .2s}
+.rung:hover{transform:translateX(4px)}.rung:hover h3{color:var(--cy)}
+.rung .n{font:500 30px var(--head);color:var(--mute)}
+.rung h3{margin:0 0 2px}
+.rung .u{font-size:14px;color:var(--mute)}
+.rung .bar{height:4px;border-radius:2px;background:var(--cy);margin-top:12px}
+.rung .m{font-size:15px}
+.rung .arr{font:500 22px var(--head);color:var(--mute)}
+@media(max-width:760px){.rung{grid-template-columns:2.4em minmax(0,1fr)}.rung .m{grid-column:2}.rung .arr{display:none}}
+</style>
+<section class="band alt">
+  <div class="wrap">
+    <p class="kick reveal">The climb</p>
+    <h2 class="reveal">Each rung adds units, and new mathematics</h2>
+    <p class="lead reveal">Bars show the number of interacting units on a logarithmic scale, from a few chemical messengers to 86 billion neurons.</p>
+    <div class="ladder" id="ladder"></div>
+  </div>
+</section>
+
+<style>
+.motifs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:28px}
+.motif{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.motif canvas{display:block;width:100%;background:var(--stage)}
+.motif div{padding:14px 16px}
+.motif b{font:500 19px var(--head);color:var(--ink);display:block}
+.motif p{font-size:15px;margin:4px 0 0}
+@media(max-width:1000px){.motifs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="band">
+  <div class="wrap">
+    <p class="kick reveal">Four motifs, every scale</p>
+    <h2 class="reveal">The same few behaviours keep coming back</h2>
+    <p class="lead reveal">Whether the units are peptides, ion channels, neurons or brain regions, a few kinds of long-term behaviour recur. Each panel below is a live simulation.</p>
+    <div class="motifs">
+      <div class="motif reveal"><canvas id="m1" aria-label="Trajectories spiralling into a stable fixed point"></canvas><div><b>Rest</b><p>A stable fixed point: perturbations decay. A neuron at rest, a quiet network.</p></div></div>
+      <div class="motif reveal"><canvas id="m2" aria-label="Trajectories converging to a limit cycle"></canvas><div><b>Rhythm</b><p>A limit cycle: a self-sustained oscillation. Spiking, brain rhythms, heartbeats.</p></div></div>
+      <div class="motif reveal"><canvas id="m3" aria-label="Oscillators on a circle gradually aligning their phases"></canvas><div><b>Synchrony</b><p>Coupled oscillators lock their phases above a critical coupling.</p></div></div>
+      <div class="motif reveal"><canvas id="m4" aria-label="Butterfly-shaped Lorenz attractor being traced"></canvas><div><b>Chaos</b><p>Deterministic but unpredictable: nearby states separate exponentially.</p></div></div>
+    </div>
+    <p class="reveal" style="margin-top:22px">What switches a system from one motif to another is a <b class="au">bifurcation</b>: a parameter crosses a critical value and the long-term behaviour changes qualitatively. That single idea links a neuron that starts firing, a cortex that starts oscillating, and a brain that starts a seizure.</p>
+  </div>
+</section>
+
+<style>
+.lab{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:24px}
+.lab a{display:block;padding:16px 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);text-decoration:none;color:var(--ink2)}
+.lab a b{display:block;font:500 18px var(--head);color:var(--ink);margin-bottom:4px}
+.lab a:hover{border-color:var(--cy)}
+</style>
+<section class="band alt">
+  <div class="wrap">
+    <p class="kick reveal">Math Lab</p>
+    <h2 class="reveal">The theory behind every picture</h2>
+    <p class="lead reveal">Every chapter has "Go deeper" panels with derivations. The Math Lab collects the core theory in one place, with proofs sketched and interactive experiments.</p>
+    <div class="lab" id="labl"></div>
+  </div>
+</section>
+
+<script src="vendor/katex/katex.min.js"></script>
+<script src="vendor/katex/auto-render.min.js"></script>
+<script src="js/core.js"></script>
+<script>
+{
+const R=[
+ ['1','Chemical whispers','Placozoa: peptides in water, 0 neurons','Reaction–diffusion, Turing instability',1,'patterns.html'],
+ ['2','One neuron','Ion channels in a membrane','Excitability: saddle-node and Hopf bifurcations',2,'neuron.html'],
+ ['3','Circuits','Excitatory and inhibitory populations, 10²–10⁴ cells','Wilson–Cowan, balanced networks, transition to chaos',4,'circuits.html'],
+ ['4','A whole nervous system','C. elegans, 302 neurons, about 7,000 synapses','Dynamics on a real connectome',2.48,'connectome.html'],
+ ['5','The human brain','≈ 8.6 × 10¹⁰ neurons, mapped as fibre highways','Tractography, whole-brain network models',10.93,'tractography.html'],
+ ['6','When dynamics break','Neurodegeneration, epilepsy','Network diffusion, bifurcations, early-warning signals',10.93,'disease.html']];
+document.getElementById('ladder').innerHTML=R.map(r=>`<a class="rung reveal" href="${r[5]}"><span class="n">${r[0]}</span><div><h3>${r[1]}</h3><div class="u">${r[2]}</div><div class="bar" style="width:${Math.max(6,r[4]/11*100)}%"></div></div><div class="m">${r[3]}</div><span class="arr">→</span></a>`).join('');
+const ro=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add('in');ro.unobserve(e.target)}});document.querySelectorAll('#ladder .reveal').forEach(e=>ro.observe(e));
+const L=[['Phase space and flows','mathlab.html#phase'],['Linearisation and Hartman–Grobman','mathlab.html#linear'],['Poincaré–Bendixson','mathlab.html#pb'],['Bifurcations and normal forms','mathlab.html#bifurcations'],['Chaos, Lorenz and Lyapunov exponents','mathlab.html#chaos'],['Routes to chaos and Feigenbaum','mathlab.html#logistic'],['Numerical methods and stability','mathlab.html#numerics'],['Graphs, Laplacians and spectra','mathlab.html#graphs']];
+document.getElementById('labl').innerHTML=L.map(([t,h])=>`<a href="${h}"><b>${t}</b>Open in the Math Lab →</a>`).join('');
+
+/* motif mini-simulations */
+const mk=(id,f)=>{const el=document.getElementById(id);const c=M.canvas(el,w=>w*.72);new ResizeObserver(()=>c.fit()).observe(el);f(c,el)};
+mk('m1',(c,el)=>{const r=M.rng(3);let P=Array.from({length:40},()=>[r()*4-2,r()*4-2,0]);
+ M.loop(el,dt=>{const g=c.ctx;g.fillStyle=M.a('stage',.12);g.fillRect(0,0,c.w,c.h);for(const p of P){for(let k=0;k<3;k++){const x=p[0],y=p[1];p[0]+=dt*(-0.25*x-1.4*y);p[1]+=dt*(1.4*x-0.25*y)}p[2]+=dt;if(p[2]>9){p[0]=r()*4-2;p[1]=r()*4-2;p[2]=0}M.dot(g,c.w/2+p[0]*c.w/5,c.h/2-p[1]*c.h/5,1.8,M.C.cy)}M.dot(g,c.w/2,c.h/2,4,M.C.au)})});
+mk('m2',(c,el)=>{const r=M.rng(5);let P=Array.from({length:40},()=>[r()*6-3,r()*6-3]);
+ M.loop(el,dt=>{const g=c.ctx;g.fillStyle=M.a('stage',.1);g.fillRect(0,0,c.w,c.h);for(const p of P){for(let k=0;k<4;k++){const x=p[0],y=p[1],h=dt/2;p[0]+=h*y;p[1]+=h*(1.2*(1-x*x)*y-x)}M.dot(g,c.w/2+p[0]*c.w/7.5,c.h/2-p[1]*c.h/9,1.8,M.C.au)}})});
+mk('m3',(c,el)=>{const r=M.rng(7);const N=60;let th=Array.from({length:N},()=>r()*6.283),w=Array.from({length:N},()=>.9+.3*r.g());let t=0;
+ M.loop(el,dt=>{t+=dt;const K=2.2*(0.5-0.5*Math.cos(t*0.35));let sx=0,sy=0;for(const a of th){sx+=Math.cos(a);sy+=Math.sin(a)}sx/=N;sy/=N;const R0=Math.hypot(sx,sy),ps=Math.atan2(sy,sx);
+  th=th.map((a,i)=>a+dt*(w[i]+K*R0*Math.sin(ps-a)));const g=c.ctx;g.clearRect(0,0,c.w,c.h);const cx=c.w/2,cy=c.h/2,rr=Math.min(c.w,c.h)*.36;
+  g.strokeStyle=M.C.grid;g.lineWidth=2;g.beginPath();g.arc(cx,cy,rr,0,7);g.stroke();for(const a of th)M.dot(g,cx+rr*Math.cos(a),cy-rr*Math.sin(a),3.2,M.C.pk);
+  g.strokeStyle=M.C.au;g.lineWidth=3;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+rr*sx,cy-rr*sy);g.stroke();g.fillStyle=M.C.mute;g.font='12px Inter';g.fillText('order r = '+R0.toFixed(2),10,18)})});
+mk('m4',(c,el)=>{let p=[1,1,20],q=[1.0001,1,20];const tr=[],tq=[];
+ M.loop(el,dt=>{const f=([x,y,z])=>[10*(y-x),x*(28-z)-y,x*y-8/3*z];for(let k=0;k<6;k++){p=M.rk4(f,p,0,.004);q=M.rk4(f,q,0,.004);tr.push([p[0],p[2]]);tq.push([q[0],q[2]])}while(tr.length>900){tr.shift();tq.shift()}
+  const g=c.ctx;g.clearRect(0,0,c.w,c.h);const X=x=>c.w/2+x*c.w/50,Y=z=>c.h-8-z*(c.h-16)/50;M.line(g,tr.map(([x,z])=>[X(x),Y(z)]),M.C.cy,1.3);M.line(g,tq.map(([x,z])=>[X(x),Y(z)]),M.a('pk',.8),1.1)})});
+}
+</script>
+<script type="module">
+import {loadWorm,wormScene,makeGH} from './js/worm3d.js';
+const host=document.getElementById('worm');
+try{
+  const d=await loadWorm();document.getElementById('ld').remove();
+  const S=wormScene(host,d,{controls:true,autoRotate:true});S.ctl.enableZoom=false;
+  S.cam.position.set(-40,150,matchMedia('(min-width:901px)').matches?560:760);
+  const gh=makeGH(d.meta,{theta:4,R:7,p:.0025});let acc=0,on=true;
+  new IntersectionObserver(es=>{on=es[0].isIntersecting}).observe(host);
+  const red=matchMedia('(prefers-reduced-motion: reduce)').matches;let last=performance.now();
+  const tick=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;if(on){if(!red){acc+=dt;while(acc>.09){gh.step();acc-=.09}gh.decay(dt);if(gh.active()===0&&Math.random()<.03)gh.kick(Math.floor(Math.random()*gh.N))}S.setAct(gh.act);S.render()}requestAnimationFrame(tick)};requestAnimationFrame(tick);
+}catch(e){document.getElementById('ld').textContent='The 3D model could not load here ('+e.message+').'}
+</script>
+</body>
+</html>

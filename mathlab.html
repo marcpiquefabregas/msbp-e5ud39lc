@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Math Lab: the theory of complex dynamical systems</title>
+<meta name="claude:search" content="Math Lab with theorems, proof sketches and interactive experiments on dynamical systems: existence and uniqueness, linear stability and the trace–determinant plane, Hartman–Grobman, Lyapunov functions, Poincaré–Bendixson and Bendixson–Dulac, bifurcation normal forms and the Hopf theorem, the Lorenz attractor with Lyapunov exponents, the logistic map and Feigenbaum constants, numerical integrators and their stability regions, and small-world graphs.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 30 30%22%3E%3Crect width=%2230%22 height=%2230%22 rx=%227%22 fill=%22%230b1220%22/%3E%3Ccircle cx=%229%22 cy=%2211%22 r=%223%22 fill=%22%23ffc857%22/%3E%3Ccircle cx=%2220%22 cy=%229%22 r=%222.6%22 fill=%22%234fd1e8%22/%3E%3Ccircle cx=%2221%22 cy=%2220%22 r=%223%22 fill=%22%23ff7a9c%22/%3E%3Ccircle cx=%2210%22 cy=%2220%22 r=%222.4%22 fill=%22%234fd1e8%22/%3E%3C/svg%3E">
+<script src="js/palette.js"></script>
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<style>
+.lab3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:800px){.lab3{grid-template-columns:minmax(0,1fr)}}
+.sec{border-top:1px solid var(--line)}
+.nf td:first-child{white-space:nowrap;font-weight:600;color:var(--ink)}
+</style>
+</head>
+<body>
+<section class="chero"><div class="wrap">
+  <p class="scale">Cross-cutting theory</p>
+  <h1>Math Lab</h1>
+  <p class="lead">The pictures in every chapter rest on a small set of theorems. Here they are stated precisely, with the idea of each proof and an experiment you can run. Read it top to bottom as a short course, or jump to what you need.</p>
+  <nav class="toc" aria-label="Sections"><a href="#phase">1 Flows</a><a href="#linear">2 Linear stability</a><a href="#pb">3 The plane</a><a href="#bifurcations">4 Bifurcations</a><a href="#chaos">5 Chaos</a><a href="#logistic">6 Routes to chaos</a><a href="#numerics">7 Numerical methods</a><a href="#graphs">8 Graphs</a></nav>
+</div></section>
+
+<section class="band" id="phase"><div class="wrap">
+  <p class="kick reveal"><b>1</b>Flows</p>
+  <h2 class="reveal">A differential equation is a rule for moving points</h2>
+  <div class="grid2">
+    <div class="reveal">
+      <p>An autonomous system \(\dot{\mathbf x}=\mathbf f(\mathbf x)\), \(\mathbf x\in\mathbb R^n\), assigns a velocity to every point of phase space. Its solutions define a flow \(\varphi_t\): \(\varphi_t(\mathbf x_0)\) is where the point \(\mathbf x_0\) is after time \(t\), with \(\varphi_0=\mathrm{id}\) and \(\varphi_{t+s}=\varphi_t\circ\varphi_s\). Long-term behaviour is described by invariant sets: equilibria (\(\mathbf f=0\)), periodic orbits, and more complicated attractors.</p>
+      <div class="thm"><b>Theorem (Picard–Lindelöf).</b> If \(\mathbf f\) is Lipschitz near \(\mathbf x_0\), \(|\mathbf f(\mathbf x)-\mathbf f(\mathbf y)|\le K|\mathbf x-\mathbf y|\), the initial value problem has a unique solution on some interval \([0,h]\).</div>
+      <p class="proof">Write the problem as the fixed-point equation \(\mathbf x(t)=\mathbf x_0+\int_0^t\mathbf f(\mathbf x(s))ds=:(\mathcal P\mathbf x)(t)\). For continuous curves in the sup norm, \(\|\mathcal P\mathbf x-\mathcal P\mathbf y\|\le Kh\|\mathbf x-\mathbf y\|\). If \(Kh<1\), \(\mathcal P\) is a contraction on a complete space, so by Banach's fixed-point theorem it has exactly one fixed point, which the Picard iterates \(\mathcal P^n\mathbf x_0\) approach geometrically.</p>
+    </div>
+    <div class="reveal">
+      <p>Two consequences are used everywhere on this site. Trajectories never cross, since crossing would give two solutions from one point; in the plane this is a strong topological constraint (section 3). And numerical integration makes sense: approximating a unique solution with small steps converges to it (section 7).</p>
+      <div class="thm"><b>Theorem (Lyapunov).</b> Let \(\mathbf x^*\) be an equilibrium and \(V\) a continuously differentiable function with \(V(\mathbf x^*)=0\), \(V>0\) elsewhere near \(\mathbf x^*\). If \(\dot V=\nabla V\cdot\mathbf f\le0\), the equilibrium is stable; if \(\dot V<0\) away from \(\mathbf x^*\), it is asymptotically stable.</div>
+      <p class="proof">Small sublevel sets \(\{V\le c\}\) surround \(\mathbf x^*\) and cannot be left when \(\dot V\le0\), giving stability. If \(\dot V<0\), \(V\) decreases strictly along trajectories and is bounded below, so it converges; by continuity its limit must be a point where \(\dot V=0\), which is only \(\mathbf x^*\).</p>
+      <p>The Hopfield energy in the <a href="circuits.html#hopfield">circuits chapter</a> is a Lyapunov function: that is the whole reason memories are stable.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band alt" id="linear"><div class="wrap">
+  <p class="kick reveal"><b>2</b>Linear stability</p>
+  <h2 class="reveal">Near an equilibrium, the Jacobian decides</h2>
+  <div class="grid2">
+    <div class="reveal">
+      <p>Write \(\mathbf x=\mathbf x^*+\mathbf u\). To first order \(\dot{\mathbf u}=J\mathbf u\) with \(J=D\mathbf f(\mathbf x^*)\), whose solution is \(\mathbf u(t)=e^{Jt}\mathbf u_0\). In two dimensions the eigenvalues \(\lambda=\tfrac12(\tau\pm\sqrt{\tau^2-4\Delta})\) depend only on the trace \(\tau\) and the determinant \(\Delta\), so the trace–determinant plane is a complete map of planar equilibria.</p>
+      <div class="thm"><b>Theorem (Hartman–Grobman).</b> If no eigenvalue of \(J\) has zero real part (the equilibrium is hyperbolic), there is a homeomorphism near \(\mathbf x^*\) taking orbits of the nonlinear flow to orbits of \(\dot{\mathbf u}=J\mathbf u\), preserving the direction of time.</div>
+      <p class="proof">One looks for \(h=\mathrm{id}+g\) with \(h\circ\varphi_1=e^{J}\circ h\). Splitting \(\mathbb R^n\) into the stable and unstable subspaces of \(J\), the equation for \(g\) becomes a fixed-point problem whose operator contracts on bounded continuous functions, because \(e^{J}\) contracts one subspace and \(e^{-J}\) the other. Hyperbolicity is exactly what makes both contractions strict.</p>
+      <p>The theorem fails when an eigenvalue sits on the imaginary axis, and that is no accident: those are exactly the points where bifurcations happen (section 4).</p>
+    </div>
+    <div class="reveal">
+      <div class="lab3"><div class="stage"><canvas id="td" aria-label="Trace-determinant plane; click to choose a matrix"></canvas></div><div class="stage"><canvas id="tp" aria-label="Phase portrait of the chosen linear system"></canvas></div></div>
+      <p class="readout" id="tread"></p>
+      <p class="small">Click or drag in the left panel. The parabola \(\Delta=\tau^2/4\) separates nodes from spirals; \(\Delta<0\) gives saddles; \(\tau=0,\Delta>0\) gives centres. The portrait uses \(J=\begin{pmatrix}\tau/2&1\\\tau^2/4-\Delta&\tau/2\end{pmatrix}\).</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="pb"><div class="wrap">
+  <p class="kick reveal"><b>3</b>The plane</p>
+  <h2 class="reveal">In two dimensions there is no chaos</h2>
+  <div class="grid2">
+    <div class="reveal">
+      <div class="thm"><b>Theorem (Poincaré–Bendixson).</b> Let a trajectory of a planar \(C^1\) system stay in a closed bounded region containing finitely many equilibria. Its \(\omega\)-limit set is either an equilibrium, a periodic orbit, or a set of equilibria joined by orbits connecting them.</div>
+      <p class="proof">Take a point of the limit set that is not an equilibrium and draw a short transversal segment through it. Successive crossings of the trajectory with the segment are monotone along it, because the trajectory, the segment and the Jordan curve theorem trap later crossings on one side. So the limit set meets the transversal in a single point, which forces it to be a closed orbit.</p>
+      <p>Consequently a bounded planar system with a trapping region and no equilibrium inside must oscillate. Chaos needs at least three dimensions for flows, as in Lorenz's system, or one dimension for non-invertible maps, as in the logistic map.</p>
+      <div class="thm"><b>Criterion (Bendixson–Dulac).</b> If for some smooth \(B\) the divergence \(\nabla\cdot(B\mathbf f)\) has one sign and is not identically zero on a simply connected region, the region contains no periodic orbit.</div>
+      <p class="proof">If a periodic orbit \(\Gamma\) enclosing \(D\) existed, Green's theorem would give \(\iint_D\nabla\cdot(B\mathbf f)\,dA=\oint_\Gamma B\,(f_1dy-f_2dx)=0\), since \(\mathbf f\) is tangent to \(\Gamma\). A one-signed, non-zero integrand cannot integrate to zero.</p>
+    </div>
+    <div class="reveal">
+      <div class="stage"><canvas id="vdp" aria-label="Van der Pol oscillator: trajectories converging to the limit cycle"></canvas></div>
+      <div class="ctl"><label for="vm"><span>Nonlinearity μ</span><input type="range" id="vm" min="0.1" max="6" step="0.1" value="1.5"><output for="vm"></output></label></div>
+      <p class="small">Van der Pol oscillator \(\ddot x-\mu(1-x^2)\dot x+x=0\), in Liénard coordinates \(\dot x=\mu(x-x^3/3-y)\), \(\dot y=x/\mu\). Negative damping for \(|x|<1\) pushes outwards, positive damping for \(|x|>1\) pulls inwards: an annulus traps trajectories and contains no equilibrium, so Poincaré–Bendixson guarantees a cycle. Large \(\mu\) gives relaxation oscillations, slow drifts along the cubic and fast jumps, a fast–slow system like the seizure model in <a href="disease.html#seizure">chapter 6</a>.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band alt" id="bifurcations"><div class="wrap">
+  <p class="kick reveal"><b>4</b>Bifurcations</p>
+  <h2 class="reveal">Four normal forms describe almost every qualitative change</h2>
+  <div class="grid2">
+    <div class="reveal">
+      <p>At a non-hyperbolic equilibrium, the dynamics near the critical directions can be reduced and simplified.</p>
+      <div class="thm"><b>Theorem (centre manifold).</b> If \(J\) has eigenvalues with zero real part, there is a locally invariant manifold \(W^c\) tangent to their eigenspace. Near the equilibrium, the full dynamics is equivalent to the dynamics on \(W^c\), coupled to linear contraction and expansion in the other directions.</div>
+      <p>On the centre manifold, smooth changes of coordinates remove all non-essential terms, leaving a normal form. Generic one-parameter families meet only these:</p>
+      <table class="nf"><thead><tr><th>Bifurcation</th><th>Normal form</th><th>Where on this site</th></tr></thead><tbody>
+        <tr><td>Saddle-node</td><td>\(\dot x=\mu+x^2\)</td><td>Class 1 neurons, seizure onset</td></tr>
+        <tr><td>Transcritical</td><td>\(\dot x=\mu x-x^2\)</td><td>Epidemic-like spread thresholds</td></tr>
+        <tr><td>Pitchfork</td><td>\(\dot x=\mu x\mp x^3\)</td><td>Symmetry breaking, Kuramoto \(r\)</td></tr>
+        <tr><td>Andronov–Hopf</td><td>\(\dot z=(\mu+i\omega)z+\ell_1|z|^2z\)</td><td>Class 2 neurons, E–I rhythms</td></tr>
+      </tbody></table>
+      <div class="thm"><b>Theorem (Hopf).</b> Suppose the equilibrium has eigenvalues \(\alpha(\mu)\pm i\omega(\mu)\) with \(\alpha(0)=0\), \(\omega(0)\ne0\), \(\alpha'(0)\ne0\), and first Lyapunov coefficient \(\ell_1\ne0\). Then a unique family of periodic orbits of amplitude \(\propto\sqrt{|\mu|}\) and period near \(2\pi/\omega(0)\) is born at \(\mu=0\). It is stable and appears for \(\mu>0\) if \(\ell_1<0\) (supercritical), unstable and appears for \(\mu<0\) if \(\ell_1>0\) (subcritical).</div>
+      <p class="proof">In polar coordinates the normal form separates: \(\dot r=\mu r+\ell_1r^3\), \(\dot\theta=\omega\). The radial equation is a pitchfork; its non-zero fixed point \(r^2=-\mu/\ell_1\) is a circle in the plane, the limit cycle. Higher-order terms change neither its existence nor its stability for small \(\mu\).</p>
+    </div>
+    <div class="reveal">
+      <div class="ctl" id="nfb"></div>
+      <div class="stage"><canvas id="nfc" aria-label="Bifurcation diagram of the chosen normal form with stable and unstable branches"></canvas></div>
+      <div class="stage" style="margin-top:12px"><canvas id="nfl" aria-label="Phase line of the chosen normal form at the current parameter"></canvas></div>
+      <div class="ctl"><label for="nm"><span>Parameter μ</span><input type="range" id="nm" min="-1" max="1" step="0.01" value="-0.3"><output for="nm"></output></label></div>
+      <p class="small">Top: equilibria (or cycle amplitude \(r\) for Hopf) against \(\mu\); solid stable, dashed unstable. Bottom: the flow on the line at the chosen \(\mu\), arrows showing the direction of motion.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="chaos"><div class="wrap">
+  <p class="kick reveal"><b>5</b>Chaos</p>
+  <h2 class="reveal">Lorenz: three equations, no prediction</h2>
+  <div class="grid2">
+    <div class="reveal">
+      <p>Lorenz (1963) reduced a model of convection to three equations:</p>
+      <div class="eq">$$\dot x=\sigma(y-x),\quad\dot y=x(\rho-z)-y,\quad\dot z=xy-\beta z$$</div>
+      <p>With \(\sigma=10\), \(\beta=8/3\), \(\rho=28\), every trajectory falls onto a butterfly-shaped attractor of zero volume (the flow contracts volumes at rate \(\nabla\cdot\mathbf f=-(\sigma+1+\beta)\)) on which motion is chaotic: two trajectories starting \(10^{-9}\) apart separate exponentially until they are as far apart as the attractor allows.</p>
+      <div class="thm"><b>Definition (Lyapunov exponents).</b> For a perturbation \(\delta\mathbf x\) evolving under the linearised flow, \(\lambda=\lim_{t\to\infty}\frac1t\ln\frac{|\delta\mathbf x(t)|}{|\delta\mathbf x(0)|}\). Oseledets' theorem guarantees that, for almost every initial condition, these limits exist and take \(n\) values \(\lambda_1\ge\dots\ge\lambda_n\). A positive \(\lambda_1\) is the operational definition of chaos.</div>
+      <p>For Lorenz, \(\lambda_1\approx0.906\), \(\lambda_2=0\) (the direction of the flow), \(\lambda_3\approx-14.57\). The Kaplan–Yorke dimension \(2+\lambda_1/|\lambda_3|\approx2.06\) says the attractor is a fractal slightly thicker than a surface.</p>
+      <div class="ctl"><label for="lr"><span>ρ</span><input type="range" id="lr" min="10" max="40" step="0.5" value="28"><output for="lr"></output></label><button type="button" id="lres">Restart pair</button></div>
+      <p class="readout" id="lread"></p>
+    </div>
+    <div class="reveal">
+      <div class="stage"><canvas id="lz" aria-label="Lorenz attractor slowly rotating, with two nearby trajectories in cyan and pink"></canvas></div>
+      <div class="stage" style="margin-top:12px"><canvas id="ls" aria-label="Logarithm of the distance between the two trajectories over time"></canvas></div>
+      <p class="small">Bottom: \(\log_{10}\) of the distance between the two trajectories; the dashed line has the slope \(0.906/\ln10\). The live estimate of \(\lambda_1\) uses Benettin's method: integrate a tangent vector with the Jacobian, renormalise every 0.5 time units, and average the logarithms of the growth factors. RK4, step 0.005.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band alt" id="logistic"><div class="wrap">
+  <p class="kick reveal"><b>6</b>Routes to chaos</p>
+  <h2 class="reveal">The logistic map and Feigenbaum's universal constants</h2>
+  <div class="grid2">
+    <div class="reveal">
+      <p>The map \(x_{n+1}=r\,x_n(1-x_n)\) on \([0,1]\) is the simplest system that becomes chaotic. As \(r\) grows, its stable fixed point turns into a 2-cycle, then 4, 8, 16, … through period-doubling bifurcations at \(r_1=3\), \(r_2=1+\sqrt6\approx3.449\), \(r_3\approx3.544\), accumulating at \(r_\infty\approx3.5699\), beyond which chaos and windows of periodicity alternate.</p>
+      <div class="thm"><b>Universality (Feigenbaum, 1978).</b> For any smooth unimodal map with a quadratic maximum, the ratios of successive bifurcation intervals converge to the same number:</div>
+      <div class="eq">$$\delta=\lim_{n\to\infty}\frac{r_n-r_{n-1}}{r_{n+1}-r_n}=4.669201\ldots$$ $$\alpha=2.502907\ldots$$</div>
+      <p class="proof">Composing the map with itself and rescaling space by \(-\alpha\) defines a renormalisation operator \(\mathcal T g(x)=-\alpha\,g(g(-x/\alpha))\) on functions. It has a fixed point \(g^*\) with exactly one unstable direction, whose eigenvalue is \(\delta\). Every map near the bifurcation cascade is pulled towards \(g^*\), so the cascade's geometry is that of \(g^*\), independent of the details. The proof was completed with computer-assisted bounds (Lanford, 1982).</p>
+      <div class="thm"><b>Theorem (Li–Yorke, 1975; Sharkovskii, 1964).</b> If a continuous map of an interval has a point of period 3, it has points of every period and an uncountable scrambled set: "period three implies chaos". The period-3 window opens at \(r=1+\sqrt8\approx3.8284\).</div>
+    </div>
+    <div class="reveal">
+      <div class="stage"><canvas id="lb" aria-label="Bifurcation diagram of the logistic map with Lyapunov exponent below"></canvas></div>
+      <div class="lab3" style="margin-top:12px"><div class="stage"><canvas id="lc" aria-label="Cobweb plot of the logistic map at the chosen r"></canvas></div><div><div class="ctl"><label for="lgr"><span>r</span><input type="range" id="lgr" min="2.5" max="4" step="0.001" value="3.56"><output for="lgr"></output></label></div><p class="readout" id="lgread"></p></div></div>
+      <p class="small">Top: long-term values of \(x\) for 700 values of \(r\) (<i class="k au" aria-hidden="true"></i>), and the Lyapunov exponent \(\lambda(r)=\langle\ln|r(1-2x_n)|\rangle\) (<i class="k cy" aria-hidden="true"></i>, zero line dashed). Chaos is where \(\lambda>0\). Bottom: cobweb iteration at the chosen \(r\).</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="numerics"><div class="wrap">
+  <p class="kick reveal"><b>7</b>Numerical methods</p>
+  <h2 class="reveal">Every simulation is an approximation: know its error</h2>
+  <div class="grid2">
+    <div class="reveal">
+      <p>A one-step method advances \(\mathbf y_{n+1}=\mathbf y_n+h\,\Phi(\mathbf y_n,h)\). If the local error per step is \(O(h^{p+1})\), errors add over \(T/h\) steps to a global error \(O(h^p)\): \(p\) is the order. Forward Euler has \(p=1\), Heun's method \(p=2\), classical Runge–Kutta (RK4) \(p=4\).</p>
+      <p><b>Stability.</b> Apply a method to Dahlquist's test equation \(\dot y=\lambda y\): it gives \(y_{n+1}=R(h\lambda)\,y_n\). The step is stable when \(|R(z)|\le1\):</p>
+      <div class="eq">$$\begin{aligned}R_{\text{Euler}}(z)&=1+z\\ R_{\text{RK4}}(z)&=1+z+\tfrac{z^2}2+\tfrac{z^3}6+\tfrac{z^4}{24}\\ R_{\text{implicit Euler}}(z)&=\frac1{1-z}\end{aligned}$$</div>
+      <p>A stiff system has eigenvalues of very different sizes, such as fast gating variables next to slow adaptation. Explicit methods then need \(h\) small enough for the fastest mode even when it is irrelevant; implicit methods, stable on the whole left half-plane (A-stable), do not.</p>
+      <p><b>Geometry.</b> For Hamiltonian systems, symplectic methods such as symplectic Euler or leapfrog conserve a slightly modified energy exactly, so energy errors stay bounded for exponentially long times (backward error analysis). RK4 is more accurate per step, but its energy error slowly drifts.</p>
+      <p><b>Noise.</b> For \(dX=f\,dt+g\,dW\), the Euler–Maruyama step \(X_{n+1}=X_n+f h+g\sqrt h\,\xi_n\), with \(\xi_n\) standard normal, converges with strong order 1/2: the noise term scales as \(\sqrt h\), not \(h\).</p>
+      <div class="ctl"><label for="nh"><span>Step h</span><input type="range" id="nh" min="0.02" max="1" step="0.01" value="0.25"><output for="nh"></output></label></div>
+    </div>
+    <div class="reveal">
+      <div class="lab3"><div class="stage"><canvas id="nho" aria-label="Harmonic oscillator integrated with three methods in the phase plane"></canvas></div><div class="stage"><canvas id="nst" aria-label="Stability regions of Euler, RK4 and implicit Euler in the complex plane"></canvas></div></div>
+      <div class="stage" style="margin-top:12px"><canvas id="ncv" aria-label="Global error versus step size on log-log axes for Euler, Heun and RK4"></canvas></div>
+      <p class="small">Left: \(\ddot x=-x\) for 60 time units with forward Euler (<i class="k pk" aria-hidden="true"></i>, spirals out), symplectic Euler (<i class="k au" aria-hidden="true"></i>, stays on a closed curve) and RK4 (<i class="k cy" aria-hidden="true"></i>, slowly decays at large \(h\)). Right: stable regions \(|R(z)|\le1\); the dot is \(z=ih\), the oscillator's eigenvalue. Bottom: error at \(t=10\) against \(h\); slopes 1, 2 and 4.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band alt" id="graphs"><div class="wrap">
+  <p class="kick reveal"><b>8</b>Graphs</p>
+  <h2 class="reveal">Structure that shapes dynamics</h2>
+  <div class="grid2">
+    <div class="reveal">
+      <p>A network of \(N\) nodes is an adjacency matrix \(A\). Its graph Laplacian \(L=D-A\) is the discrete version of \(-\nabla^2\): diffusion on a network is \(\dot{\mathbf c}=-L\mathbf c\), and linearised coupling of identical units is governed by its spectrum \(0=\lambda_1\le\lambda_2\le\dots\le\lambda_N\).</p>
+      <div class="thm"><b>Master stability function (Pecora and Carroll, 1998).</b> For identical systems \(\dot{\mathbf x}_i=\mathbf F(\mathbf x_i)-\sigma\sum_jL_{ij}\mathbf H(\mathbf x_j)\), the synchronous state is linearly stable if and only if \(\Lambda(\sigma\lambda_k)<0\) for every \(k\ge2\), where \(\Lambda(\alpha)\) is the largest Lyapunov exponent of \(\dot{\boldsymbol\xi}=[D\mathbf F-\alpha\,D\mathbf H]\boldsymbol\xi\).</div>
+      <p class="proof">Linearise around \(\mathbf x_i=\mathbf s(t)\) and expand the perturbations in the eigenvectors of \(L\). Because the coupling acts identically through \(L\), the modes decouple; each obeys the same variational equation with \(\alpha=\sigma\lambda_k\). One function of one variable, computed once for the node dynamics, settles synchronisability for every network.</p>
+      <p>So topology enters only through the eigenvalue ratio \(\lambda_N/\lambda_2\): networks where it is small synchronise easily. Small-world shortcuts reduce it sharply.</p>
+      <p>Watts and Strogatz (1998) start from a ring lattice, where each node connects to its \(k\) nearest neighbours, and rewire each edge with probability \(p\). A few random shortcuts collapse the average path length \(L\) while the clustering \(C\) stays high: the small-world regime found in the worm, in cortex, and in social networks.</p>
+      <div class="ctl"><label for="wp"><span>Rewiring p (log scale)</span><input type="range" id="wp" min="-4" max="0" step="0.05" value="-1.5"><output for="wp"></output></label></div>
+      <p class="readout" id="wsread"></p>
+    </div>
+    <div class="reveal">
+      <div class="lab3"><div class="stage"><canvas id="wsn" aria-label="Ring network with random shortcuts"></canvas></div><div class="stage"><canvas id="wsc" aria-label="Normalised clustering and path length versus rewiring probability"></canvas></div></div>
+      <p class="small">\(N=100\), \(k=6\). Right: \(C(p)/C(0)\) in <i class="k au" aria-hidden="true"></i> and \(L(p)/L(0)\) in <i class="k cy" aria-hidden="true"></i>, averaged over 6 random graphs per \(p\); the dashed line marks the current \(p\). The region where \(L\) has dropped but \(C\) has not is the small world.</p>
+    </div>
+  </div>
+</div></section>
+
+<script src="vendor/katex/katex.min.js"></script>
+<script src="vendor/katex/auto-render.min.js"></script>
+<script src="js/core.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+/* ---------- 2: trace–determinant ---------- */
+let tau=-.6,det=1.2;const tdc=M.canvas($('#td'),w=>w),tpc=M.canvas($('#tp'),w=>w);
+const cls=(t,d)=>d<0?'saddle (unstable)':Math.abs(t)<1e-3?'centre (neutrally stable)':t*t-4*d>0?(t<0?'stable node':'unstable node'):(t<0?'stable spiral':'unstable spiral');
+const drawTD=()=>{const g=tdc.ctx;g.clearRect(0,0,tdc.w,tdc.h);const A=M.axes(tdc,[-3,3,-2,3],{xl:'trace τ',yl:'det Δ'});A.draw();
+ M.line(g,Array.from({length:121},(_,i)=>{const t=-3+i/20;return [A.X(t),A.Y(t*t/4)]}),M.C.au,2);M.line(g,[[A.X(-3),A.Y(0)],[A.X(3),A.Y(0)]],M.C.axis,1.5);M.line(g,[[A.X(0),A.Y(0)],[A.X(0),A.Y(3)]],M.C.pk,1.5);
+ g.fillStyle=M.C.mute;g.font='12px Inter';g.fillText('saddles',A.X(-.4),A.Y(-1.2));g.fillText('stable spirals',A.X(-1.9),A.Y(2.5));g.fillText('unstable spirals',A.X(.3),A.Y(2.5));g.fillText('nodes',A.X(-2.8),A.Y(.6));
+ M.dot(g,A.X(tau),A.Y(det),7,M.C.cy);
+ const J=[tau/2,1,tau*tau/4-det,tau/2];const q=tpc.ctx;q.clearRect(0,0,tpc.w,tpc.h);const B=M.axes(tpc,[-2,2,-2,2],{xl:'x',yl:'y'});B.draw();
+ const f=([x,y])=>[J[0]*x+J[1]*y,J[2]*x+J[3]*y];
+ for(let a=0;a<14;a++){const th=a/14*6.283;for(const r0 of [1.9,.15])for(const s of [1,-1]){let y=[r0*Math.cos(th),r0*Math.sin(th)];const pts=[];for(let k=0;k<400;k++){pts.push([B.X(y[0]),B.Y(y[1])]);y=M.rk4(f,y,0,s*.03);if(Math.abs(y[0])>3||Math.abs(y[1])>3)break}M.line(q,pts,M.a('cy',.7),1.2);
+  if(s>0&&pts.length>30){const [x1,y1]=pts[20],[x2,y2]=pts[24];const an=Math.atan2(y2-y1,x2-x1);q.fillStyle=M.C.cy;q.beginPath();q.moveTo(x2+6*Math.cos(an),y2+6*Math.sin(an));q.lineTo(x2+5*Math.cos(an+2.5),y2+5*Math.sin(an+2.5));q.lineTo(x2+5*Math.cos(an-2.5),y2+5*Math.sin(an-2.5));q.fill()}}}
+ M.dot(q,B.X(0),B.Y(0),4,M.C.au);
+ const disc=tau*tau-4*det;$('#tread').textContent=`τ = ${tau.toFixed(2)}, Δ = ${det.toFixed(2)} → ${cls(tau,det)} · λ = ${disc>=0?((tau+Math.sqrt(disc))/2).toFixed(2)+', '+((tau-Math.sqrt(disc))/2).toFixed(2):(tau/2).toFixed(2)+' ± '+(Math.sqrt(-disc)/2).toFixed(2)+'i'}`};
+for(const c of [tdc,tpc])new ResizeObserver(()=>{c.fit();drawTD()}).observe(c.el);
+let drag=false;const pick=e=>{const r=tdc.el.getBoundingClientRect();const A=M.axes(tdc,[-3,3,-2,3]);[tau,det]=A.inv(e.clientX-r.left,e.clientY-r.top);if(Math.abs(tau)<.06)tau=0;drawTD()};
+tdc.el.style.touchAction='none';tdc.el.addEventListener('pointerdown',e=>{drag=true;tdc.el.setPointerCapture(e.pointerId);pick(e)});tdc.el.addEventListener('pointermove',e=>{if(drag)pick(e)});tdc.el.addEventListener('pointerup',()=>drag=false);
+
+/* ---------- 3: van der Pol ---------- */
+let mu=1.5;const vc=M.canvas($('#vdp'),w=>Math.min(420,w*.8));
+const drawV=()=>{const g=vc.ctx;g.clearRect(0,0,vc.w,vc.h);const A=M.axes(vc,[-3,3,-2.2,2.2],{xl:'x',yl:'y'});A.draw();
+ M.line(g,Array.from({length:121},(_,i)=>{const x=-3+i/20;return [A.X(x),A.Y(x-x*x*x/3)]}),M.a('au',.5),1.5);
+ const f=([x,y])=>[mu*(x-x*x*x/3-y),x/mu];const r=M.rng(2);
+ for(let k=0;k<14;k++){let y=k<7?[.05*Math.cos(k),.05*Math.sin(k)]:[2.8*Math.cos(k*.9),2*Math.sin(k*.9)];const pts=[];const h=Math.min(.02,.02/mu*2);for(let s=0;s<Math.min(6000,40/h);s++){pts.push([A.X(y[0]),A.Y(y[1])]);y=M.rk4(f,y,0,h)}M.line(g,pts,k<7?M.a('cy',.7):M.a('pk',.6),1.2)}};
+new ResizeObserver(()=>{vc.fit();drawV()}).observe(vc.el);M.slider('vm',v=>{mu=v;drawV()},v=>v.toFixed(1));
+
+/* ---------- 4: normal forms ---------- */
+const NF={'Saddle-node':{f:(x,m)=>m+x*x,br:m=>m<=0?[[-Math.sqrt(-m),1],[Math.sqrt(-m),0]]:[]},
+ 'Transcritical':{f:(x,m)=>m*x-x*x,br:m=>[[0,m<0],[m,m>0]]},
+ 'Pitchfork (super)':{f:(x,m)=>m*x-x*x*x,br:m=>m<=0?[[0,1]]:[[0,0],[Math.sqrt(m),1],[-Math.sqrt(m),1]]},
+ 'Pitchfork (sub)':{f:(x,m)=>m*x+x*x*x,br:m=>m>=0?[[0,0]]:[[0,1],[Math.sqrt(-m),0],[-Math.sqrt(-m),0]]},
+ 'Hopf (super)':{f:(x,m)=>m*x-x*x*x,br:m=>m<=0?[[0,1]]:[[0,0],[Math.sqrt(m),1]],hopf:1},
+ 'Hopf (sub)':{f:(x,m)=>m*x+x*x*x,br:m=>m>=0?[[0,0]]:[[0,1],[Math.sqrt(-m),0]],hopf:1}};
+let nf='Saddle-node',nm=-.3;$('#nfb').innerHTML=Object.keys(NF).map((k,i)=>`<button type="button" data-k="${k}" aria-pressed="${i===0}">${k}</button>`).join('');
+const nc=M.canvas($('#nfc'),w=>Math.min(280,w*.6)),nl=M.canvas($('#nfl'),()=>90);
+const drawN=()=>{const S=NF[nf],g=nc.ctx;g.clearRect(0,0,nc.w,nc.h);const lo=S.hopf?0:-1.2;const A=M.axes(nc,[-1,1,lo,1.2],{xl:'μ',yl:S.hopf?'amplitude r':'x*'});A.draw();
+ const seg={};for(let i=0;i<=400;i++){const m=-1+i/200;S.br(m).forEach(([x,st],k)=>{(seg[k+':'+(+!!st)+':'+Math.sign(x)]=seg[k+':'+(+!!st)+':'+Math.sign(x)]||[]).push([m,x])})}
+ for(const [key,p] of Object.entries(seg)){const st=key.split(':')[1]==='1';g.setLineDash(st?[]:[6,5]);M.line(g,p.map(([m,x])=>[A.X(m),A.Y(x)]),st?M.C.cy:M.C.pk,st?3:2)}g.setLineDash([]);
+ g.setLineDash([4,3]);M.line(g,[[A.X(nm),A.Y(lo)],[A.X(nm),A.Y(1.2)]],M.C.au,1.3);g.setLineDash([]);
+ const q=nl.ctx;q.clearRect(0,0,nl.w,nl.h);const X=x=>20+(x-lo)/(1.2-lo)*(nl.w-40),y0=nl.h/2;q.strokeStyle=M.C.axis;q.lineWidth=2;q.beginPath();q.moveTo(X(lo),y0);q.lineTo(X(1.2),y0);q.stroke();
+ for(let x=lo+.05;x<1.2;x+=.12){const v=S.f(x,nm);if(Math.abs(v)<1e-3)continue;const d=Math.sign(v);q.fillStyle=M.a('mute',.8);q.beginPath();q.moveTo(X(x)+d*7,y0);q.lineTo(X(x)-d*4,y0-5);q.lineTo(X(x)-d*4,y0+5);q.fill()}
+ for(const [x,st] of S.br(nm)){if(x<lo)continue;if(st)M.dot(q,X(x),y0,7,M.C.cy);else{q.strokeStyle=M.C.pk;q.lineWidth=2.5;q.beginPath();q.arc(X(x),y0,7,0,7);q.stroke()}}
+ q.fillStyle=M.C.mute;q.font='12px Inter';q.fillText(S.hopf?'radial flow ṙ (r ≥ 0); a fixed r > 0 is a limit cycle':'flow on the line ẋ = f(x, μ)',20,18)};
+for(const c of [nc,nl])new ResizeObserver(()=>{c.fit();drawN()}).observe(c.el);
+$('#nfb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;nf=b.dataset.k;for(const x of b.parentNode.children)x.setAttribute('aria-pressed',x===b);drawN()});
+M.slider('nm',v=>{nm=v;drawN()},v=>v.toFixed(2));
+
+/* ---------- 5: Lorenz ---------- */
+let rho=28,a,b,tr,sep,tg,lsum,lt,t;const lz=M.canvas($('#lz'),w=>Math.min(420,w*.85)),ls=M.canvas($('#ls'),w=>Math.min(200,w*.42));
+for(const c of [lz,ls])new ResizeObserver(()=>c.fit()).observe(c.el);
+const LF=([x,y,z])=>[10*(y-x),x*(rho-z)-y,x*y-8/3*z];
+const reset=()=>{a=[1,1,20];tr=[];for(let i=0;i<4500;i++){a=M.rk4(LF,a,0,.005);if(i>=2000)tr.push([a.slice(),a.slice()])}b=[a[0]+1e-9,a[1],a[2]];sep=[];tg=[1,0,0];lsum=0;lt=0;t=0};reset();
+M.slider('lr',v=>{rho=v;reset()},v=>v.toFixed(1));$('#lres').addEventListener('click',reset);
+let ang=0;M.loop(lz.el,dt=>{for(let k=0;k<8;k++){
+  const J=[[-10,10,0],[rho-a[2],-1,-a[0]],[a[1],a[0],-8/3]];const ff=([u,v,w])=>[J[0][0]*u+J[0][1]*v,J[1][0]*u+J[1][1]*v+J[1][2]*w,J[2][0]*u+J[2][1]*v+J[2][2]*w];
+  tg=M.rk4(ff,tg,0,.005);a=M.rk4(LF,a,0,.005);b=M.rk4(LF,b,0,.005);t+=.005;
+  if(Math.round(t/.005)%100===0){const n=Math.hypot(...tg);lsum+=Math.log(n);lt+=.5;tg=tg.map(v=>v/n)}
+  tr.push([a.slice(),b.slice()]);if(Math.round(t/.005)%4===0)sep.push([t,Math.log10(Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])+1e-16)])}
+ while(tr.length>2500)tr.shift();if(!M.reduced)ang+=dt*.25;const ca=Math.cos(ang),sa=Math.sin(ang);
+ const g=lz.ctx;g.clearRect(0,0,lz.w,lz.h);const s=Math.min(lz.w,lz.h)/62;const P=([x,y,z])=>[lz.w/2+(x*ca-y*sa)*s,lz.h-12-(z-2)*s*.95];
+ M.line(g,tr.map(p=>P(p[0])),M.a('cy',.85),1.2);M.line(g,tr.map(p=>P(p[1])),M.a('pk',.75),1.1);
+ const q=ls.ctx;q.clearRect(0,0,ls.w,ls.h);const tm=Math.max(30,t);const A=M.axes(ls,[0,tm,-10,2],{xl:'time',yl:'log₁₀ distance'});A.draw();M.line(q,sep.map(([u,v])=>[A.X(u),A.Y(v)]),M.C.pk,1.6);
+ q.setLineDash([5,4]);M.line(q,[[A.X(0),A.Y(-9)],[A.X(11*Math.log(10)/.906),A.Y(2)]],M.C.au,1.5);q.setLineDash([]);
+ if(sep.length>16000)reset();
+ $('#lread').textContent=lt>0?`Benettin estimate after t = ${lt.toFixed(0)}: λ₁ ≈ ${(lsum/lt).toFixed(3)}${rho<24.74?' (ρ below 24.74: the trajectories settle on a fixed point, λ₁ < 0)':''}`:''});
+
+/* ---------- 6: logistic ---------- */
+const lbc=M.canvas($('#lb'),w=>Math.min(360,w*.7)),lcc=M.canvas($('#lc'),w=>w);let lr=3.56,BD=null;
+const compBD=()=>{BD=[];for(let i=0;i<700;i++){const r=2.5+1.5*i/699;let x=.4,ly=0;for(let k=0;k<400;k++)x=r*x*(1-x);const pts=[];for(let k=0;k<200;k++){x=r*x*(1-x);pts.push(x);ly+=Math.log(Math.abs(r*(1-2*x))+1e-12)}BD.push([r,pts,ly/200])}};
+const drawL=()=>{if(!BD)compBD();const g=lbc.ctx;g.clearRect(0,0,lbc.w,lbc.h);const A=M.axes(lbc,[2.5,4,-1,1],{xl:'r',yl:'x (dots) · λ (line)',yt:[-1,-.5,0,.5,1]});A.draw();
+ g.fillStyle=M.a('au',.55);for(const [r,p] of BD)for(const x of p)g.fillRect(A.X(r),A.Y(x),1.2,1.2);
+ g.setLineDash([4,3]);M.line(g,[[A.X(2.5),A.Y(0)],[A.X(4),A.Y(0)]],M.C.mute,1);g.setLineDash([]);M.line(g,BD.map(([r,,l])=>[A.X(r),A.Y(Math.max(-1,Math.min(1,l/1.5)))]),M.C.cy,1.4);
+ M.line(g,[[A.X(lr),A.Y(-1)],[A.X(lr),A.Y(1)]],M.C.pk,1.5);
+ const q=lcc.ctx;q.clearRect(0,0,lcc.w,lcc.h);const B=M.axes(lcc,[0,1,0,1],{xl:'xₙ',yl:'xₙ₊₁'});B.draw();M.line(q,[[B.X(0),B.Y(0)],[B.X(1),B.Y(1)]],M.C.mute,1);
+ M.line(q,Array.from({length:101},(_,i)=>{const x=i/100;return [B.X(x),B.Y(lr*x*(1-x))]}),M.C.au,2);let x=.2;const cw=[[B.X(x),B.Y(0)]];for(let k=0;k<120;k++){const y=lr*x*(1-x);cw.push([B.X(x),B.Y(y)],[B.X(y),B.Y(y)]);x=y}M.line(q,cw,M.a('cy',.7),1);
+ let z=.4;for(let k=0;k<2000;k++)z=lr*z*(1-z);const orb=[];for(let k=0;k<64;k++){z=lr*z*(1-z);orb.push(z)}let per=0;for(let p=1;p<=32;p++)if(Math.abs(orb[p]-orb[0])<1e-6&&Math.abs(orb[p+1]-orb[1])<1e-6){per=p;break}
+ let ly=0;z=.4;for(let k=0;k<500;k++)z=lr*z*(1-z);for(let k=0;k<4000;k++){z=lr*z*(1-z);ly+=Math.log(Math.abs(lr*(1-2*z))+1e-12)}ly/=4000;
+ $('#lgread').textContent=`${per?'period '+per:'no short period (chaotic or very long)'} · λ = ${ly.toFixed(3)}`};
+for(const c of [lbc,lcc])new ResizeObserver(()=>{c.fit();drawL()}).observe(c.el);M.slider('lgr',v=>{lr=v;drawL()},v=>v.toFixed(3));
+
+/* ---------- 7: numerics ---------- */
+let hh=.25;const nho=M.canvas($('#nho'),w=>w),nst=M.canvas($('#nst'),w=>w),ncv=M.canvas($('#ncv'),w=>Math.min(240,w*.5));
+const osc=([x,v])=>[v,-x];
+const euler=(y,h)=>{const d=osc(y);return [y[0]+h*d[0],y[1]+h*d[1]]},heun=(y,h)=>{const d=osc(y),p=[y[0]+h*d[0],y[1]+h*d[1]],e=osc(p);return [y[0]+h/2*(d[0]+e[0]),y[1]+h/2*(d[1]+e[1])]},sym=(y,h)=>{const v=y[1]-h*y[0];return [y[0]+h*v,v]},rk=(y,h)=>M.rk4(osc,y,0,h);
+const drawNum=()=>{const g=nho.ctx;g.clearRect(0,0,nho.w,nho.h);const A=M.axes(nho,[-3,3,-3,3],{xl:'x',yl:'ẋ'});A.draw();
+ for(const [m,c] of [[euler,M.C.pk],[sym,M.C.au],[rk,M.C.cy]]){let y=[1,0];const p=[[A.X(1),A.Y(0)]];for(let t=0;t<60;t+=hh){y=m(y,hh);p.push([A.X(y[0]),A.Y(y[1])]);if(Math.abs(y[0])>4)break}M.line(g,p,c,1.6)}
+ const q=nst.ctx;q.clearRect(0,0,nst.w,nst.h);const B=M.axes(nst,[-4,2,-3,3],{xl:'Re z',yl:'Im z'});B.draw();
+ const R={E:(x,y)=>Math.hypot(1+x,y),K:(x,y)=>{let re=1,im=0,pr=1,pi=0;for(let k=1;k<=4;k++){const nr=pr*x-pi*y,ni=pr*y+pi*x;let f=1;for(let j=2;j<=k;j++)f*=j;pr=nr;pi=ni;re+=pr/f;im+=pi/f}return Math.hypot(re,im)},I:(x,y)=>1/Math.hypot(1-x,y)};
+ const CG=M.rgb('gr'),CC=M.rgb('cy'),CP=M.rgb('pk');const img=q.createImageData(Math.round(nst.w),Math.round(nst.h));const d=Math.min(2,devicePixelRatio||1);
+ for(let py=0;py<nst.h;py+=2)for(let px=0;px<nst.w;px+=2){const [x,y]=B.inv(px,py);let r=0,gg=0,bb=0,a=0;if(R.I(x,y)<=1){[r,gg,bb]=CG;a=60}if(R.K(x,y)<=1){[r,gg,bb]=CC;a=110}if(R.E(x,y)<=1){[r,gg,bb]=CP;a=150}if(a)for(const [ox,oy] of [[0,0],[1,0],[0,1],[1,1]]){const k=4*((py+oy)*img.width+px+ox);img.data[k]=r;img.data[k+1]=gg;img.data[k+2]=bb;img.data[k+3]=a}}
+ const off=document.createElement('canvas');off.width=img.width;off.height=img.height;off.getContext('2d').putImageData(img,0,0);q.drawImage(off,0,0,nst.w,nst.h);B.draw();
+ M.dot(q,B.X(0),B.Y(hh),5,M.C.au);M.dot(q,B.X(0),B.Y(-hh),5,M.C.au);q.font='12px Inter';q.fillStyle=M.C.ink;q.fillText('Euler',B.X(-1.25),B.Y(.1));q.fillText('RK4',B.X(-2.5),B.Y(1.6));q.fillText('implicit Euler: outside the circle',B.X(-3.9),B.Y(-2.75))};
+const drawCv=()=>{const g=ncv.ctx;g.clearRect(0,0,ncv.w,ncv.h);const A=M.axes(ncv,[-3,0,-14,1],{xl:'log₁₀ h',yl:'log₁₀ error'});A.draw();
+ for(const [m,c] of [[euler,M.C.pk],[heun,M.C.gr],[rk,M.C.cy]]){const p=[];for(let e=-3;e<=-.3;e+=.15){const h=10**e,n=Math.round(10/h),hs=10/n;let y=[1,0];for(let i=0;i<n;i++)y=m(y,hs);const err=Math.hypot(y[0]-Math.cos(10),y[1]+Math.sin(10));p.push([A.X(Math.log10(hs)),A.Y(Math.log10(err+1e-16))])}M.line(g,p,c,2.2)}
+ g.font='12px Inter';g.fillStyle=M.C.pk;g.fillText('Euler, slope 1',A.X(-2.9),A.Y(-.3));g.fillStyle=M.C.gr;g.fillText('Heun, slope 2',A.X(-2.9),A.Y(-5));g.fillStyle=M.C.cy;g.fillText('RK4, slope 4',A.X(-1.7),A.Y(-11.8))};
+for(const c of [nho,nst])new ResizeObserver(()=>{c.fit();drawNum()}).observe(c.el);new ResizeObserver(()=>{ncv.fit();drawCv()}).observe(ncv.el);
+M.slider('nh',v=>{hh=v;drawNum()},v=>v.toFixed(2));
+
+/* ---------- 8: Watts–Strogatz ---------- */
+const WN=100,WK=6;const ws=(p,seed)=>{const r=M.rng(seed);const nb=Array.from({length:WN},()=>new Set());for(let i=0;i<WN;i++)for(let j=1;j<=WK/2;j++){nb[i].add((i+j)%WN);nb[(i+j)%WN].add(i)}
+ for(let i=0;i<WN;i++)for(let j=1;j<=WK/2;j++){const t=(i+j)%WN;if(r()<p&&nb[i].has(t)){let n;do{n=Math.floor(r()*WN)}while(n===i||nb[i].has(n));nb[i].delete(t);nb[t].delete(i);nb[i].add(n);nb[n].add(i)}}return nb};
+const CL=nb=>{let C=0;for(let i=0;i<WN;i++){const v=[...nb[i]];let e=0;for(let a=0;a<v.length;a++)for(let b=a+1;b<v.length;b++)if(nb[v[a]].has(v[b]))e++;C+=v.length>1?2*e/(v.length*(v.length-1)):0}C/=WN;
+ let s=0,c=0;for(let i=0;i<WN;i++){const d=new Int16Array(WN).fill(-1);d[i]=0;const q=[i];for(let h=0;h<q.length;h++)for(const w of nb[q[h]])if(d[w]<0){d[w]=d[q[h]]+1;q.push(w)}for(let j=0;j<WN;j++)if(d[j]>0){s+=d[j];c++}}return [C,s/c]};
+const [C0,L0]=CL(ws(0,1));const curve=[];for(let e=-4;e<=0.001;e+=.25){let C=0,L=0;for(let s=1;s<=6;s++){const [c,l]=CL(ws(10**e,s*7));C+=c;L+=l}curve.push([e,C/6/C0,L/6/L0])}
+let wp=10**-1.5;const wsn=M.canvas($('#wsn'),w=>w),wsc=M.canvas($('#wsc'),w=>w);
+const drawWS=()=>{const nb=ws(wp,3),g=wsn.ctx;g.clearRect(0,0,wsn.w,wsn.h);const cx=wsn.w/2,cy=wsn.h/2,R=Math.min(cx,cy)-14;const P=i=>[cx+R*Math.cos(i/WN*6.283),cy+R*Math.sin(i/WN*6.283)];
+ for(let i=0;i<WN;i++)for(const j of nb[i])if(j>i){const d=Math.min(Math.abs(i-j),WN-Math.abs(i-j));const [x1,y1]=P(i),[x2,y2]=P(j);g.strokeStyle=d>WK/2?M.a('au',.9):M.a('cy',.35);g.lineWidth=d>WK/2?1.4:1;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()}
+ for(let i=0;i<WN;i++){const [x,y]=P(i);M.dot(g,x,y,2.5,M.C.ink)}
+ const q=wsc.ctx;q.clearRect(0,0,wsc.w,wsc.h);const A=M.axes(wsc,[-4,0,0,1.05],{xl:'log₁₀ p',yl:'normalised'});A.draw();M.line(q,curve.map(([e,c])=>[A.X(e),A.Y(c)]),M.C.au,2.5);M.line(q,curve.map(([e,,l])=>[A.X(e),A.Y(l)]),M.C.cy,2.5);
+ q.setLineDash([4,3]);M.line(q,[[A.X(Math.log10(wp)),A.Y(0)],[A.X(Math.log10(wp)),A.Y(1.05)]],M.C.pk,1.3);q.setLineDash([]);
+ const [c,l]=CL(nb);$('#wsread').textContent=`p = ${wp.toPrecision(2)} · C/C₀ = ${(c/C0).toFixed(2)} · L/L₀ = ${(l/L0).toFixed(2)}`};
+for(const c of [wsn,wsc])new ResizeObserver(()=>{c.fit();drawWS()}).observe(c.el);M.slider('wp',v=>{wp=10**v;drawWS()},v=>(10**v).toPrecision(2));
+}
+</script>
+</body>
+</html>

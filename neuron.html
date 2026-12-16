@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>One neuron: excitability and bifurcations</title>
+<meta name="claude:search" content="Interactive chapter on single-neuron dynamics: the Hodgkin–Huxley action potential, a two-variable sodium–potassium model with a live phase plane, nullclines, equilibria and their stability, class 1 and class 2 excitability through saddle-node and Hopf bifurcations with frequency–current curves, and Izhikevich firing patterns.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 30 30%22%3E%3Crect width=%2230%22 height=%2230%22 rx=%227%22 fill=%22%230b1220%22/%3E%3Ccircle cx=%229%22 cy=%2211%22 r=%223%22 fill=%22%23ffc857%22/%3E%3Ccircle cx=%2220%22 cy=%229%22 r=%222.6%22 fill=%22%234fd1e8%22/%3E%3Ccircle cx=%2221%22 cy=%2220%22 r=%223%22 fill=%22%23ff7a9c%22/%3E%3Ccircle cx=%2210%22 cy=%2220%22 r=%222.4%22 fill=%22%234fd1e8%22/%3E%3C/svg%3E">
+<script src="js/palette.js"></script>
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+</head>
+<body>
+<section class="chero"><div class="wrap">
+  <p class="scale">Rung 2 · one cell · micrometres, milliseconds</p>
+  <h1>One neuron: a membrane that decides</h1>
+  <p class="lead">A neuron is a bag of ion channels. Each channel opens and closes stochastically, but thousands of them together behave as smooth conductances, a first act of emergence. What a neuron computes is then decided by geometry: the shape of its phase plane and the bifurcation through which it starts to fire.</p>
+  <nav class="toc" aria-label="On this page"><a href="#hh">Hodgkin–Huxley</a><a href="#plane">Phase plane</a><a href="#types">Firing patterns</a></nav>
+</div></section>
+
+<section class="band" id="hh"><div class="wrap">
+  <p class="kick reveal"><b>1</b>The action potential</p>
+  <h2 class="reveal">Hodgkin and Huxley: the membrane as a circuit</h2>
+  <div class="grid2">
+    <div class="reveal">
+      <p>The membrane is a capacitor in parallel with ion-selective conductances, each pushing the voltage towards its own reversal potential. Sodium channels open fast and then inactivate; potassium channels open slowly. Hodgkin and Huxley (1952) fitted this to the squid giant axon:</p>
+      <div class="eq">$$\begin{aligned}C\dot V=I&-\bar g_{Na}m^3h\,(V-E_{Na})\\&-\bar g_Kn^4(V-E_K)-g_L(V-E_L)\end{aligned}$$
+      $$\dot x=\alpha_x(V)(1-x)-\beta_x(V)\,x,\qquad x\in\{m,h,n\}$$</div>
+      <p>Raise the injected current. Below a threshold the membrane only wobbles; above it, it fires a train of spikes whose frequency does not start from zero. That jump is the fingerprint of a Hopf bifurcation, explained in the next section.</p>
+      <div class="ctl"><label for="hI"><span>Current I (µA/cm²)</span><input type="range" id="hI" min="0" max="30" step="0.25" value="10"><output for="hI"></output></label></div>
+      <p class="readout" id="hread"></p>
+    </div>
+    <div class="reveal">
+      <div class="stage"><canvas id="hv" aria-label="Membrane voltage of the Hodgkin-Huxley model over 100 milliseconds"></canvas></div>
+      <div class="stage" style="margin-top:12px"><canvas id="hg" aria-label="Gating variables m, h and n over time"></canvas></div>
+      <p class="small">Standard squid-axon parameters (\(\bar g_{Na}=120\), \(\bar g_K=36\), \(g_L=0.3\) mS/cm²; \(E_{Na}=50\), \(E_K=-77\), \(E_L=-54.4\) mV; 6.3 °C). Step current from 10 ms; fourth-order Runge–Kutta (RK4), \(\Delta t=0.01\) ms.</p>
+    </div>
+  </div>
+</div></section>
+
+<style>
+#ppgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:16px}
+@media(max-width:900px){#ppgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band alt" id="plane"><div class="wrap">
+  <p class="kick reveal"><b>2</b>Geometry of excitability</p>
+  <h2 class="reveal">Two variables, one phase plane, two ways to start firing</h2>
+  <div class="grid2">
+    <div class="reveal">
+      <p>Sodium activation is so fast that it can be set to its steady state, \(m=m_\infty(V)\). Keeping one slow potassium gate \(n\) gives the \(I_{Na,p}+I_K\) model (Izhikevich, 2007):</p>
+      <div class="eq">$$\begin{aligned}C\dot V&=I-g_L(V-E_L)-g_{Na}m_\infty(V)(V-E_{Na})\\&\quad-g_Kn(V-E_K)\\ \dot n&=\frac{n_\infty(V)-n}{\tau}\end{aligned}$$</div>
+      <p>Every state is a point \((V,n)\). Where the nullclines \(\dot V=0\) and \(\dot n=0\) cross, the neuron can rest. Changing \(I\) slides the \(V\)-nullcline up and down, and the resting point disappears in one of two ways:</p>
+      <ul>
+        <li><b class="cy">Class 1, integrator.</b> The stable node collides with a saddle and both vanish (saddle-node on invariant circle, SNIC). Firing starts at arbitrarily low frequency.</li>
+        <li><b class="pk">Class 2, resonator.</b> The resting focus loses stability as complex eigenvalues cross the imaginary axis (Andronov–Hopf). Firing starts abruptly at a finite frequency.</li>
+      </ul>
+      <p>The two versions differ only in the leak reversal and the half-activation of \(n\). Click the phase plane to start a trajectory anywhere.</p>
+      <div class="ctl">
+        <button type="button" data-c="1" aria-pressed="true">Class 1 (SNIC)</button><button type="button" data-c="2" aria-pressed="false">Class 2 (Hopf)</button>
+        <label for="pI"><span>Current I</span><input type="range" id="pI" min="0" max="50" step="0.25" value="4"><output for="pI"></output></label>
+      </div>
+      <p class="readout" id="pread"></p>
+    </div>
+    <div class="reveal">
+      <div id="ppgrid">
+        <div class="stage"><canvas id="pp" aria-label="Phase plane V versus n with nullclines, vector field, equilibria and a trajectory"></canvas></div>
+        <div>
+          <div class="stage"><canvas id="pv" aria-label="Voltage trace of the trajectory"></canvas></div>
+          <div class="stage" style="margin-top:12px"><canvas id="pf" aria-label="Firing frequency versus current for the selected class"></canvas></div>
+        </div>
+      </div>
+      <p class="small"><i class="k cy" aria-hidden="true"></i>: \(V\)-nullcline. <i class="k pk" aria-hidden="true"></i>: \(n\)-nullcline. Filled dots: stable equilibria; rings: unstable; squares: saddles (classified from the Jacobian's eigenvalues). Parameters: \(C=1\), \(g_L=8\), \(g_{Na}=20\), \(g_K=10\), \(E_{Na}=60\), \(E_K=-90\); \(m_\infty\): \(V_{1/2}=-20\), \(k=15\); \(n_\infty\): \(k=5\), \(\tau=1\). Class 1: \(E_L=-80\), \(V_{1/2}=-25\). Class 2: \(E_L=-78\), \(V_{1/2}=-45\).</p>
+    </div>
+  </div>
+  <details class="deep reveal"><summary>Go deeper: why SNIC frequency starts at zero and Hopf frequency does not</summary><div>
+    <p><b>Near a saddle-node on an invariant circle.</b> Close to the bifurcation the flow along the circle is slow only near the ghost of the vanished equilibria, where the dynamics reduce to the normal form \(\dot x=\mu+x^2\) with \(\mu\propto I-I_c>0\). The time to cross the bottleneck dominates the period:</p>
+    <div class="eq">$$T\approx\int_{-\infty}^{\infty}\frac{dx}{\mu+x^2}=\frac{\pi}{\sqrt\mu}\quad\Longrightarrow\quad f=\frac1T\propto\sqrt{I-I_c}.$$</div>
+    <p>So the frequency rises from zero with a square-root law. Mapping \(x=\tan(\theta/2)\) turns the normal form into the theta neuron, \(\dot\theta=(1-\cos\theta)+(1+\cos\theta)\mu\), the canonical class 1 model.</p>
+    <p><b>Near a Hopf bifurcation.</b> The equilibrium has eigenvalues \(\lambda=\alpha(I)\pm i\omega\). When \(\alpha\) crosses zero, a limit cycle is born with frequency \(\omega/2\pi\) already finite, and amplitude growing like \(\sqrt{I-I_c}\) if the bifurcation is supercritical. In the subcritical case, as in Hodgkin–Huxley, an unstable cycle shrinks onto the equilibrium, the amplitude jumps, and rest and spiking coexist over a range of currents (bistability and hysteresis). The sign of the first Lyapunov coefficient \(\ell_1\) decides which case occurs; see the <a href="mathlab.html#bifurcations">Math Lab</a>.</p>
+    <p><b>Why it matters for computation.</b> Integrators fire more when inputs arrive closer together, regardless of rhythm. Resonators have damped subthreshold oscillations at frequency \(\omega\); they respond best to inputs timed at that frequency and can even fire after inhibition (rebound). Same channels, different geometry, different computation.</p>
+  </div></details>
+</div></section>
+
+<section class="band" id="types"><div class="wrap">
+  <p class="kick reveal"><b>3</b>Cell types as parameters</p>
+  <h2 class="reveal">Izhikevich model: twenty firing patterns, four numbers</h2>
+  <div class="grid2">
+    <div class="reveal">
+      <p>Izhikevich (2003) kept the quadratic shape of the voltage near a saddle-node and added a slow recovery variable \(u\) and a reset:</p>
+      <div class="eq">$$\begin{aligned}\dot v&=0.04v^2+5v+140-u+I\\ \dot u&=a(bv-u)\\ v\ge30&\ \Rightarrow\ v\leftarrow c,\ u\leftarrow u+d\end{aligned}$$</div>
+      <p>The cortex's cell types become points in the \((a,b,c,d)\) parameter space: regular-spiking pyramidal cells adapt, fast-spiking (parvalbumin-like) interneurons fire without adaptation, chattering cells burst. Cell type is a region of parameter space, which is how network models in the next chapter mix several types.</p>
+      <div class="ctl" id="izb"></div>
+      <div class="ctl"><label for="iI"><span>Current I</span><input type="range" id="iI" min="0" max="20" step="0.5" value="10"><output for="iI"></output></label></div>
+    </div>
+    <div class="reveal">
+      <div class="stage"><canvas id="iz" aria-label="Voltage trace of the selected Izhikevich neuron type"></canvas></div>
+      <p class="small">Step current from 20 ms; Euler with \(\Delta t=0.25\) ms, as in the original paper. Parameters from Izhikevich (2003).</p>
+    </div>
+  </div>
+</div></section>
+
+<script src="vendor/katex/katex.min.js"></script>
+<script src="vendor/katex/auto-render.min.js"></script>
+<script src="js/core.js"></script>
+<script>
+{
+/* ---------- Hodgkin–Huxley ---------- */
+const am=V=>{const x=V+40;return Math.abs(x)<1e-6?1:.1*x/(1-Math.exp(-x/10))},bm=V=>4*Math.exp(-(V+65)/18),ah=V=>.07*Math.exp(-(V+65)/20),bh=V=>1/(1+Math.exp(-(V+35)/10)),an=V=>{const x=V+55;return Math.abs(x)<1e-6?.1:.01*x/(1-Math.exp(-x/10))},bn=V=>.125*Math.exp(-(V+65)/80);
+const hv=M.canvas(document.getElementById('hv'),w=>Math.min(260,w*.5)),hg=M.canvas(document.getElementById('hg'),w=>Math.min(160,w*.32));
+let hI=10;const runHH=()=>{const f=(y,t)=>{const [V,m,h,n]=y,I=t>10?hI:0;return [(I-120*m**3*h*(V-50)-36*n**4*(V+77)-.3*(V+54.4)),am(V)*(1-m)-bm(V)*m,ah(V)*(1-h)-bh(V)*h,an(V)*(1-n)-bn(V)*n]};
+ let y=[-65,.053,.596,.318],t=0;const tr=[];let sp=[],up=false;for(let k=0;k<10000;k++){y=M.rk4(f,y,t,.01);t+=.01;if(k%5===0)tr.push([t,...y]);if(y[0]>0&&!up){up=true;sp.push(t)}if(y[0]<-30)up=false}
+ const g=hv.ctx;g.clearRect(0,0,hv.w,hv.h);const A=M.axes(hv,[0,100,-85,50],{xl:'t (ms)',yl:'V (mV)'});A.draw();M.line(g,tr.map(p=>[A.X(p[0]),A.Y(p[1])]),M.C.cy,2);
+ const q=hg.ctx;q.clearRect(0,0,hg.w,hg.h);const B=M.axes(hg,[0,100,0,1],{xl:'t (ms)',yl:'gates'});B.draw();[[2,M.C.pk,'m'],[3,M.C.au,'h'],[4,M.C.gr,'n']].forEach(([i,c,l],k)=>{M.line(q,tr.map(p=>[B.X(p[0]),B.Y(p[i])]),c,1.6);q.fillStyle=c;q.font='13px Inter';q.fillText(l,B.X(92)+k*12-12,B.Y(.9))});
+ const late=sp.filter(s=>s>40);document.getElementById('hread').textContent=late.length>1?`Repetitive firing at ${(1000*(late.length-1)/(late[late.length-1]-late[0])).toFixed(0)} Hz`:sp.length?`${sp.length} spike${sp.length>1?'s':''}, then rest`:'Subthreshold: no spike'};
+for(const c of [hv,hg])new ResizeObserver(()=>{c.fit();runHH()}).observe(c.el);
+M.slider('hI',v=>{hI=v;runHH()},v=>v.toFixed(2));
+
+/* ---------- INa,p + IK phase plane ---------- */
+const P={1:{EL:-80,nV:-25},2:{EL:-78,nV:-45}};let cls=1,I=4,start=null;
+const minf=V=>1/(1+Math.exp((-20-V)/15)),ninf=(V,p)=>1/(1+Math.exp((p.nV-V)/5));
+const F=(V,n,p,I)=>[I-8*(V-p.EL)-20*minf(V)*(V-60)-10*n*(V+90),ninf(V,p)-n];
+const box=[-90,20,-.05,.8];
+const pp=M.canvas(document.getElementById('pp'),w=>Math.min(460,w*.95)),pv=M.canvas(document.getElementById('pv'),w=>Math.min(200,w*.55)),pf=M.canvas(document.getElementById('pf'),w=>Math.min(200,w*.55));
+const traj=(V0,n0,p,I,T=60,dt=.01)=>{let y=[V0,n0];const o=[];const f=y=>F(y[0],y[1],p,I);for(let k=0;k*dt<T;k++){y=M.rk4(f,y,0,dt);if(k%4===0)o.push([k*dt,y[0],y[1]])}return o};
+const rate=(p,I)=>{let y=[-65,0];const f=y=>F(y[0],y[1],p,I);let up=false,sp=[];for(let k=0;k<40000;k++){y=M.rk4(f,y,0,.01);if(y[0]>-20&&!up){up=true;sp.push(k*.01)}if(y[0]<-40)up=false}const s=sp.filter(t=>t>150);return s.length<2?0:1000*(s.length-1)/(s[s.length-1]-s[0])};
+const FI={};const getFI=c=>FI[c]||(FI[c]=Array.from({length:51},(_,i)=>[i,rate(P[c],i)]));
+const equil=(p,I)=>{const h=V=>{const nV=(I-8*(V-p.EL)-20*minf(V)*(V-60))/(10*(V+90));return ninf(V,p)-nV};const o=[];let a=-89.9,fa=h(a);for(let V=-89.8;V<=20;V+=.1){const fb=h(V);if(fa*fb<0){let lo=V-.1,hi=V;for(let k=0;k<40;k++){const mid=(lo+hi)/2;(h(lo)*h(mid)<=0)?hi=mid:lo=mid}const Ve=(lo+hi)/2,ne=ninf(Ve,p);
+  const e=1e-4,f0=F(Ve,ne,p,I),fV=F(Ve+e,ne,p,I),fn=F(Ve,ne+e,p,I);const j=[(fV[0]-f0[0])/e,(fn[0]-f0[0])/e,(fV[1]-f0[1])/e,(fn[1]-f0[1])/e];const tr=j[0]+j[3],de=j[0]*j[3]-j[1]*j[2],di=tr*tr-4*de;
+  o.push({V:Ve,n:ne,type:de<0?'saddle':tr<0?(di<0?'stable focus':'stable node'):(di<0?'unstable focus':'unstable node'),tr,de,w:di<0?Math.sqrt(-di)/2:0})}fa=fb}return o};
+const draw=()=>{const p=P[cls];const g=pp.ctx;g.clearRect(0,0,pp.w,pp.h);const A=M.axes(pp,box,{xl:'V (mV)',yl:'n'});A.draw();
+ g.strokeStyle=M.a('mute',.35);g.lineWidth=1;for(let V=-85;V<=15;V+=7)for(let n=0;n<=.75;n+=.06){const [a,b]=F(V,n,p,I);const x=A.X(V),y=A.Y(n),dx=A.X(V+a*1e-3)-x,dy=A.Y(n+b*1e-3)-y,L=Math.hypot(dx,dy)||1;g.beginPath();g.moveTo(x,y);g.lineTo(x+dx/L*9,y+dy/L*9);g.stroke();M.dot(g,x+dx/L*9,y+dy/L*9,1.3,M.a('mute',.6))}
+ M.contour((V,n)=>F(V,n,p,I)[0],box,120,A.X,A.Y,g,M.C.cy,2.5);M.contour((V,n)=>F(V,n,p,I)[1],box,120,A.X,A.Y,g,M.C.pk,2.5);
+ const s=start||[-65,.05];const tr=traj(s[0],s[1],p,I);M.line(g,tr.map(q=>[A.X(q[1]),A.Y(q[2])]),M.C.ink,1.8);M.dot(g,A.X(s[0]),A.Y(s[1]),4,M.C.au);
+ const eq=equil(p,I);for(const e of eq){const x=A.X(e.V),y=A.Y(e.n);g.lineWidth=2.5;if(e.type==='saddle'){g.fillStyle=M.C.au;g.fillRect(x-5,y-5,10,10)}else if(e.type.startsWith('stable')){M.dot(g,x,y,6,M.C.au)}else{g.strokeStyle=M.C.au;g.beginPath();g.arc(x,y,6,0,7);g.stroke()}}
+ const v=pv.ctx;v.clearRect(0,0,pv.w,pv.h);const B=M.axes(pv,[0,60,-90,20],{xl:'t (ms)',yl:'V'});B.draw();M.line(v,tr.map(q=>[B.X(q[0]),B.Y(q[1])]),cls===1?M.C.cy:M.C.pk,1.8);
+ const fi=getFI(cls);const f=pf.ctx;f.clearRect(0,0,pf.w,pf.h);const Cc=M.axes(pf,[0,50,0,300],{xl:'I',yl:'f (Hz)'});Cc.draw();M.line(f,fi.map(([i,r])=>[Cc.X(i),Cc.Y(r)]),cls===1?M.C.cy:M.C.pk,2.5);f.setLineDash([4,3]);M.line(f,[[Cc.X(I),Cc.Y(0)],[Cc.X(I),Cc.Y(300)]],M.C.au,1.2);f.setLineDash([]);
+ const st=eq.find(e=>e.type.startsWith('stable'));const r=rate(p,I);
+ document.getElementById('pread').textContent=(r>0?`Firing at ≈ ${r.toFixed(0)} Hz`:'At rest')+' · equilibria: '+(eq.map(e=>e.type+(e.w?` (ω ≈ ${(1000*e.w/6.283).toFixed(0)} Hz)`:'')).join(', ')||'none: the rest state has vanished')};
+for(const c of [pp,pv,pf])new ResizeObserver(()=>{c.fit();draw()}).observe(c.el);
+M.slider('pI',v=>{I=v;draw()},v=>v.toFixed(2));
+document.querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',()=>{cls=+b.dataset.c;start=null;document.querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()}));
+pp.el.addEventListener('click',e=>{const r=pp.el.getBoundingClientRect();const A=M.axes(pp,box);start=A.inv(e.clientX-r.left,e.clientY-r.top);draw()});
+
+/* ---------- Izhikevich ---------- */
+const IZ=[['Regular spiking',.02,.2,-65,8],['Intrinsically bursting',.02,.2,-55,4],['Chattering',.02,.2,-50,2],['Fast spiking',.1,.2,-65,2],['Low-threshold spiking',.02,.25,-65,2],['Thalamo-cortical',.02,.25,-65,.05],['Resonator',.1,.26,-65,2]];
+let k=0,II=10;document.getElementById('izb').innerHTML=IZ.map((p,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===0}">${p[0]}</button>`).join('');
+const iz=M.canvas(document.getElementById('iz'),w=>Math.min(300,w*.6));
+const drawI=()=>{const [,a,b,c,d]=IZ[k];let v=-65,u=b*v;const o=[];for(let t=0;t<=300;t+=.25){const I=t>20?II:0;v+=.25*(.04*v*v+5*v+140-u+I);u+=.25*a*(b*v-u);if(v>=30){o.push([t,30]);v=c;u+=d}o.push([t,v])}
+ const g=iz.ctx;g.clearRect(0,0,iz.w,iz.h);const A=M.axes(iz,[0,300,-90,35],{xl:'t (ms)',yl:'v (mV)'});A.draw();M.line(g,o.map(([t,v])=>[A.X(t),A.Y(v)]),k===3||k===4?M.C.pk:M.C.cy,1.6)};
+new ResizeObserver(()=>{iz.fit();drawI()}).observe(iz.el);
+document.getElementById('izb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;k=+b.dataset.i;for(const x of b.parentNode.children)x.setAttribute('aria-pressed',x===b);drawI()});
+M.slider('iI',v=>{II=v;drawI()},v=>v.toFixed(1));
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>From Chemical Whispers to Human Connectomes: poster and references</title>
+<meta name="claude:search" content="Companion page of the NanoBioMedicine2026 poster on climbing the ladder of brain complexity with dynamical systems: a summary of its six steps and modelling panel, links to the interactive chapters, figure credits with licences, and the full reference list with DOI links.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 30 30%22%3E%3Crect width=%2230%22 height=%2230%22 rx=%227%22 fill=%22%230b1220%22/%3E%3Ccircle cx=%229%22 cy=%2211%22 r=%223%22 fill=%22%23ffc857%22/%3E%3Ccircle cx=%2220%22 cy=%229%22 r=%222.6%22 fill=%22%234fd1e8%22/%3E%3Ccircle cx=%2221%22 cy=%2220%22 r=%223%22 fill=%22%23ff7a9c%22/%3E%3Ccircle cx=%2210%22 cy=%2220%22 r=%222.4%22 fill=%22%234fd1e8%22/%3E%3C/svg%3E">
+<script src="js/palette.js"></script>
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<style>
+.steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:26px}
+.step{display:block;text-decoration:none;color:var(--ink2);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.step:hover{border-color:var(--cy)}
+.step .n{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1.5px solid var(--cy);color:var(--cy);font:500 18px var(--head);margin-bottom:10px}
+.step.m .n{border-color:var(--au);color:var(--au)}
+.step b{display:block;font:500 21px var(--head);color:var(--ink);margin-bottom:4px}
+.step .t{font-size:14px;color:var(--mute);margin-bottom:8px}
+.step .a{display:block;margin-top:10px;font-weight:500;color:var(--cy)}
+.refs{columns:2 420px;column-gap:40px;padding-left:0;list-style:none;margin:20px 0 0}
+.refs li{break-inside:avoid;margin:0 0 12px;font-size:15px;line-height:1.5;padding-left:1.2em;text-indent:-1.2em}
+.refs li i{color:var(--ink)}
+.refs .p{color:var(--au);font-size:11px;font-weight:600;letter-spacing:.04em;margin-left:6px}
+</style>
+</head>
+<body>
+<section class="chero"><div class="wrap">
+  <p class="scale">NanoBioMedicine2026 · Barcelona · poster companion</p>
+  <h1>From Chemical Whispers to Human Connectomes</h1>
+  <p class="lead">Climbing the ladder of brain complexity with dynamical systems. You probably arrived here from the QR code on the poster. Below: the poster's six steps and modelling panel, where to explore each one interactively, the figure credits, and every reference with its DOI (Digital Object Identifier) link.</p>
+  <p class="by" style="font:600 16px Inter;color:var(--ink)">Marc Piqué Fàbregas · <a href="https://www.linkedin.com/in/marc-piqu%C3%A9-f%C3%A0bregas-77563028b">LinkedIn</a></p>
+  <nav class="toc" aria-label="On this page"><a href="#steps">The six steps</a><a href="#figures">Figure credits</a><a href="#references">References</a></nav>
+</div></section>
+
+<section class="band" id="steps"><div class="wrap">
+  <h2 class="reveal">The poster in brief</h2>
+  <p class="lead reveal">Each step adds neurons, and each needs new mathematics; yet the same few dynamical motifs, rest, rhythm, synchrony and sudden switches, recur from secretion to cortex. Connectomes constrain dynamics but do not fix them.</p>
+  <div class="steps" id="st"></div>
+</div></section>
+
+<section class="band alt" id="figures"><div class="wrap">
+  <h2 class="reveal">Figure credits</h2>
+  <p class="reveal">Figures on the poster are reproduced from the publications below, with their licences as stated by the publishers. Model panels were simulated for the poster from the published equations.</p>
+  <div class="scroll reveal"><table class="stack"><thead><tr><th>Poster step</th><th>Figure</th><th>Source</th><th>Licence</th></tr></thead><tbody id="fig"></tbody></table></div>
+</div></section>
+
+<section class="band" id="references"><div class="wrap">
+  <h2 class="reveal">References</h2>
+  <p class="reveal">References cited on the poster are marked <span class="p" style="margin:0">POSTER</span>; the rest are cited in the interactive chapters of this site. DOIs checked against Crossref and OpenAlex.</p>
+  <ol class="refs" id="refs"></ol>
+</div></section>
+
+<script src="vendor/katex/katex.min.js"></script>
+<script src="vendor/katex/auto-render.min.js"></script>
+<script src="js/core.js"></script>
+<script>
+{
+const S=[['1','Placozoa · Trichoplax adhaerens · 0 neurons','Can an animal behave without neurons?','Yes: gland cells broadcast peptides, read where concentration crosses a threshold.','patterns.html'],
+ ['2','Cnidaria · Hydra · a nerve net','What does the first nerve net add?','Speed and synchrony: separate networks drive one behaviour at a time.','emergence.html#kuramoto'],
+ ['3','Nematoda · C. elegans · 302 neurons','What can 302 neurons do?','A complete wiring diagram; whole-brain activity on a low-dimensional manifold.','connectome.html'],
+ ['4','Insecta · Drosophila · 139,255 neurons','Can a complete wiring diagram predict behaviour?','Largely, for some circuits: a model built from wiring alone predicted feeding neurons.','connectome.html#model'],
+ ['5','Mammalia · Mus musculus · ~7 × 10⁷ neurons','How do cell types and layers shape cortical dynamics?','Excitatory and inhibitory types act as accelerator and brake.','circuits.html'],
+ ['6','Hominidae · Homo sapiens · ~8.6 × 10¹⁰ neurons','What can we map in a human brain, and what changes in disease?','We map the highways, and learn to anticipate a change of rhythm.','tractography.html'],
+ ['M','Physics · applied mathematics · biophysics','What are the models for?','Reaction–diffusion, neuronal excitability and Wilson–Cowan dynamics, analysed in phase space.','mathlab.html']];
+document.getElementById('st').innerHTML=S.map(s=>`<a class="step reveal${s[0]==='M'?' m':''}" href="${s[4]}"><span class="n">${s[0]}</span><div class="t">${s[1]}</div><b>${s[2]}</b>${s[3]}<span class="a">Explore →</span></a>`).join('');
+const F=[['1','Mucus-secreting cells across the body (confocal)','Mayorova et al., 2019, Biology Open','CC BY 4.0'],['1','Three gland-cell types and their map','Mayorova et al., 2019, Biology Open','CC BY 4.0'],
+ ['2','Body wall of Hydra','Source to be confirmed by the author','—'],['2','Interstitial stem-cell lineages','Siebert et al., 2019, Science','© AAAS; shown on the poster only'],
+ ['3','NeuroPAL whole-worm colour code','Yemini et al., 2021, Cell','© Elsevier; shown on the poster only'],['4','FlyWire whole adult brain','Dorkenwald et al., 2024, Nature','CC BY 4.0'],
+ ['5','EM volume of mouse visual cortex with inhibitory arbours','Schneider-Mizell et al., 2025, Nature','CC BY-NC-ND 4.0'],['6','Population tractography HCP-1065, medial view','Rendered from Yeh, 2022, Nature Communications','CC BY-SA 4.0'],
+ ['6','Cryo-electron tomogram of a tripartite synapse','Ning et al., 2025, bioRxiv preprint','CC BY-NC-ND 4.0'],['M, 6','Reaction–diffusion, I(Na,p) + I(K) and Wilson–Cowan panels','Simulated for the poster','Own work']];
+document.getElementById('fig').innerHTML=F.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+const R=[
+['Alexandersen CG, de Haan W, Bick C, Goriely A','2023','A multi-scale model explains oscillatory slowing and neuronal hyperactivity in Alzheimer\'s disease','J R Soc Interface','10.1098/rsif.2022.0607',0],
+['Amit DJ, Gutfreund H, Sompolinsky H','1985','Storing infinite numbers of patterns in a spin-glass model of neural networks','Phys Rev Lett','10.1103/PhysRevLett.55.1530',0],
+['Bates AS et al.','2026','Distributed control circuits across a brain-and-cord connectome','Nature','10.1038/s41586-026-10735-w',1],
+['Beggs JM, Plenz D','2003','Neuronal avalanches in neocortical circuits','J Neurosci','10.1523/JNEUROSCI.23-35-11167.2003',0],
+['Cook SJ et al.','2019','Whole-animal connectomes of both Caenorhabditis elegans sexes','Nature','10.1038/s41586-019-1352-7',1],
+['Dorkenwald S et al.','2024','Neuronal wiring diagram of an adult brain','Nature','10.1038/s41586-024-07558-y',1],
+['Dupre C, Yuste R','2017','Non-overlapping neural networks in Hydra vulgaris','Curr Biol','10.1016/j.cub.2017.02.049',1],
+['Feigenbaum MJ','1978','Quantitative universality for a class of nonlinear transformations','J Stat Phys','10.1007/BF01020332',0],
+['Fornari S, Schäfer A, Jucker M, Goriely A, Kuhl E','2019','Prion-like spreading of Alzheimer\'s disease within the brain\'s connectome','J R Soc Interface','10.1098/rsif.2019.0356',0],
+['Haimovici A, Tagliazucchi E, Balenzuela P, Chialvo DR','2013','Brain organization into resting state networks emerges at criticality on a model of the human connectome','Phys Rev Lett','10.1103/PhysRevLett.110.178101',0],
+['Hodgkin AL, Huxley AF','1952','A quantitative description of membrane current and its application to conduction and excitation in nerve','J Physiol','10.1113/jphysiol.1952.sp004764',0],
+['Hopfield JJ','1982','Neural networks and physical systems with emergent collective computational abilities','PNAS','10.1073/pnas.79.8.2554',0],
+['Izhikevich EM','2003','Simple model of spiking neurons','IEEE Trans Neural Netw','10.1109/TNN.2003.820440',0],
+['Izhikevich EM','2007','Dynamical Systems in Neuroscience: The Geometry of Excitability and Bursting','MIT Press','10.7551/mitpress/2526.001.0001',1],
+['Jirsa VK, Stacey WC, Quilichini PP, Ivanov AI, Bernard C','2014','On the nature of seizure dynamics','Brain','10.1093/brain/awu133',1],
+['Kato S et al.','2015','Global brain dynamics embed the motor command sequence of Caenorhabditis elegans','Cell','10.1016/j.cell.2015.09.034',1],
+['Kuramoto Y','1975','Self-entrainment of a population of coupled non-linear oscillators','Lecture Notes in Physics 39','10.1007/BFb0013365',0],
+['Lanford OE','1982','A computer-assisted proof of the Feigenbaum conjectures','Bull Am Math Soc','10.1090/S0273-0979-1982-15008-X',0],
+['Li TY, Yorke JA','1975','Period three implies chaos','Am Math Mon','10.1080/00029890.1975.11994008',0],
+['Lorenz EN','1963','Deterministic nonperiodic flow','J Atmos Sci','10.1175/1520-0469(1963)020<0130:DNF>2.0.CO;2',0],
+['Maturana MI et al.','2020','Critical slowing down as a biomarker for seizure susceptibility','Nat Commun','10.1038/s41467-020-15908-3',0],
+['Mayorova TD, Hammar K, Winters CA, Reese TS, Smith CL','2019','The ventral epithelium of Trichoplax adhaerens deploys in distinct patterns cells that secrete digestive enzymes, mucus or diverse neuropeptides','Biol Open','10.1242/bio.045674',1],
+['Montbrió E, Pazó D, Roxin A','2015','Macroscopic description for networks of spiking neurons','Phys Rev X','10.1103/PhysRevX.5.021028',0],
+['Ning J et al.','2025','Uncovering synaptic and cellular nanoarchitecture of brain tissue via seamless in situ trimming and milling for cryo-electron tomography','bioRxiv (preprint)','10.1101/2025.03.09.642162',1],
+['Ott E, Antonsen TM','2008','Low dimensional behavior of large systems of globally coupled oscillators','Chaos','10.1063/1.2930766',0],
+['Pecora LM, Carroll TL','1998','Master stability functions for synchronized coupled systems','Phys Rev Lett','10.1103/PhysRevLett.80.2109',0],
+['Raj A, Kuceyeski A, Weiner M','2012','A network diffusion model of disease progression in dementia','Neuron','10.1016/j.neuron.2011.12.040',1],
+['Randi F, Sharma AK, Dvali S, Leifer AM','2023','Neural signal propagation atlas of Caenorhabditis elegans','Nature','10.1038/s41586-023-06683-4',1],
+['Saggio ML et al.','2020','A taxonomy of seizure dynamotypes','eLife','10.7554/eLife.55632',0],
+['Scheffer M et al.','2009','Early-warning signals for critical transitions','Nature','10.1038/nature08227',0],
+['Schneider-Mizell CM et al.','2025','Inhibitory specificity from a connectomic census of mouse visual cortex','Nature','10.1038/s41586-024-07780-8',1],
+['Senatore A, Reese TS, Smith CL','2017','Neuropeptidergic integration of behavior in Trichoplax adhaerens, an animal without synapses','J Exp Biol','10.1242/jeb.162396',0],
+['Shapson-Coe A et al.','2024','A petavoxel fragment of human cerebral cortex reconstructed at nanoscale resolution','Science','10.1126/science.adk4858',1],
+['Shiu PK et al.','2024','A Drosophila computational brain model reveals sensorimotor processing','Nature','10.1038/s41586-024-07763-9',1],
+['Siebert S et al.','2019','Stem cell differentiation trajectories in Hydra resolved at single-cell resolution','Science','10.1126/science.aav9314',1],
+['Sompolinsky H, Crisanti A, Sommers HJ','1988','Chaos in random neural networks','Phys Rev Lett','10.1103/PhysRevLett.61.259',0],
+['Turing AM','1952','The chemical basis of morphogenesis','Phil Trans R Soc B','10.1098/rstb.1952.0012',0],
+['van Vreeswijk C, Sompolinsky H','1996','Chaos in neuronal networks with balanced excitatory and inhibitory activity','Science','10.1126/science.274.5293.1724',0],
+['Varoqueaux F et al.','2018','High cell diversity and complex peptidergic signaling underlie placozoan behavior','Curr Biol','10.1016/j.cub.2018.08.067',1],
+['Wang HE et al.','2023','Delineating epileptogenic networks using brain imaging data and personalized modeling in drug-resistant epilepsy','Sci Transl Med','10.1126/scitranslmed.abp8982',0],
+['Wang C, Vidal B, Sural S et al.','2024','A neurotransmitter atlas of C. elegans males and hermaphrodites','eLife','10.7554/eLife.95402',0],
+['Watts DJ, Strogatz SH','1998','Collective dynamics of "small-world" networks','Nature','10.1038/30918',0],
+['White JG, Southgate E, Thomson JN, Brenner S','1986','The structure of the nervous system of the nematode Caenorhabditis elegans','Phil Trans R Soc B','10.1098/rstb.1986.0056',0],
+['Wilson HR, Cowan JD','1972','Excitatory and inhibitory interactions in localized populations of model neurons','Biophys J','10.1016/S0006-3495(72)86068-5',1],
+['Winding M et al.','2023','The connectome of an insect brain','Science','10.1126/science.add9330',1],
+['Witvliet D et al.','2021','Connectomes across development reveal principles of brain maturation','Nature','10.1038/s41586-021-03778-8',1],
+['Yeh FC','2022','Population-based tract-to-region connectome of the human brain and its hierarchical topology','Nat Commun','10.1038/s41467-022-32595-4',1],
+['Yemini E et al.','2021','NeuroPAL: a multicolor atlas for whole-brain neuronal identification in C. elegans','Cell','10.1016/j.cell.2020.12.012',1]];
+const doi=d=>'https://doi.org/'+encodeURI(d).replace(/\(/g,'%28').replace(/\)/g,'%29').replace(/;/g,'%3B');
+document.getElementById('refs').innerHTML=R.map(r=>`<li>${M.esc(r[0])} (${r[1]}). ${M.esc(r[2])}. <i>${M.esc(r[3])}</i>. <a href="${doi(r[4])}">doi:${M.esc(r[4])}</a>${r[5]?'<span class="p">POSTER</span>':''}</li>`).join('');
+const ro=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add('in');ro.unobserve(e.target)}});document.querySelectorAll('#st .reveal').forEach(e=>ro.observe(e));
+}
+</script>
+</body>
+</html>

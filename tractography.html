@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Human tractography viewer</title>
+<meta name="claude:search" content="Interactive 3D human tractography viewer in the browser, in the style of DSI Studio: about ten thousand streamlines of 106 white-matter tracts from the HCP-1065 population atlas, colour-coded by fibre direction, with tract selection, a movable region-of-interest sphere, clipping and standard views, plus a whole-brain network of 62 cortical regions running coupled oscillators.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 30 30%22%3E%3Crect width=%2230%22 height=%2230%22 rx=%227%22 fill=%22%230b1220%22/%3E%3Ccircle cx=%229%22 cy=%2211%22 r=%223%22 fill=%22%23ffc857%22/%3E%3Ccircle cx=%2220%22 cy=%229%22 r=%222.6%22 fill=%22%234fd1e8%22/%3E%3Ccircle cx=%2221%22 cy=%2220%22 r=%223%22 fill=%22%23ff7a9c%22/%3E%3Ccircle cx=%2210%22 cy=%2220%22 r=%222.4%22 fill=%22%234fd1e8%22/%3E%3C/svg%3E">
+<script src="js/palette.js"></script>
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<style>
+.tv{display:grid;grid-template-columns:300px minmax(0,1fr);gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--stage)}
+@media(max-width:1000px){.tv{grid-template-columns:minmax(0,1fr)}.tv aside{order:2;max-height:none}}
+.tv aside{background:var(--card);border-right:1px solid var(--line);max-height:780px;overflow:auto;padding:14px}
+.tv aside h3{font-size:16px;margin:14px 0 8px;color:var(--mute);font-family:Inter;font-weight:600}
+#gl{position:relative;height:min(80vh,780px);min-height:420px;touch-action:none;cursor:grab}
+#gl .hud{position:absolute;left:12px;top:12px;font-size:13px;color:var(--ink2);background:color-mix(in srgb,var(--stage) 80%,transparent);padding:8px 10px;border-radius:10px;pointer-events:none;max-width:70%}
+#gl .views{position:absolute;right:10px;top:10px;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:60%}
+#gl .views button{min-height:36px;padding:4px 10px;font-size:13px;background:color-mix(in srgb,var(--card) 85%,transparent)}
+#gl .axes{position:absolute;left:12px;bottom:12px;font-size:12px;color:var(--mute);background:color-mix(in srgb,var(--stage) 80%,transparent);padding:6px 10px;border-radius:10px;pointer-events:none}
+#gl .axes b{font-weight:700}
+@media(max-width:700px){#gl .views{top:auto;bottom:44px;right:8px;max-width:95%}#gl .hud{max-width:92%}#tl{max-height:460px;overflow:auto}}
+#tld{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:15px}
+.grp{border-top:1px solid var(--line);padding-top:6px;margin-top:6px}
+.grp summary{cursor:pointer;font-weight:700;color:var(--ink);min-height:40px;display:flex;align-items:center;gap:8px}
+.grp summary input{width:18px;height:18px}
+.tr{display:flex;align-items:center;gap:8px;font-size:14px;padding:3px 0;min-height:32px}
+.tr input{width:18px;height:18px;flex:none;accent-color:var(--cy)}
+.tr button{all:unset;cursor:pointer;color:var(--ink2);flex:1}
+.tr button:hover{color:var(--cy)}
+.tr i{width:10px;height:10px;border-radius:2px;flex:none}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:38px;padding:4px 10px;font-size:13.5px}
+.mini label{display:flex;align-items:center;gap:8px;font-size:14px;margin:4px 0}
+.mini input[type=range]{min-height:34px}
+.mini output{font:600 13px var(--head);color:var(--au);min-width:3em;text-align:right}
+#kr{display:block;width:100%;margin-top:8px;background:var(--stage);border:1px solid var(--line);border-radius:12px}
+</style>
+</head>
+<body>
+<section class="chero"><div class="wrap">
+  <p class="scale">Rung 5 · <i>Homo sapiens</i> · ≈ 8.6 × 10¹⁰ neurons · whole brain</p>
+  <h1>The brain's highways, in your browser</h1>
+  <p class="lead">No one can yet map every human synapse, but diffusion MRI follows water as it moves along axon bundles, and tractography reconstructs the major fibre pathways. This viewer loads a real population atlas, 10,403 streamlines in 106 named tracts averaged from 1,065 adults, and lets you dissect it the way neuroanatomists do in DSI Studio.</p>
+  <nav class="toc" aria-label="On this page"><a href="#viewer">Viewer</a><a href="#physics">How tractography works</a><a href="#network">Whole-brain dynamics</a></nav>
+</div></section>
+
+<section class="band" id="viewer" style="padding-top:40px"><div class="wrap">
+  <div class="tv">
+    <aside aria-label="Viewer controls">
+      <h3 style="margin-top:0">Colour</h3>
+      <div class="seg" id="cmode"><button type="button" data-m="0" aria-pressed="true">Direction</button><button type="button" data-m="1" aria-pressed="false">Tract</button><button type="button" data-m="2" aria-pressed="false">Family</button></div>
+      <h3>Display</h3>
+      <div class="seg"><button type="button" id="bglass" aria-pressed="true">Glass brain</button><button type="button" id="bnet" aria-pressed="false">Region network</button><button type="button" id="brot" aria-pressed="false">Rotate</button></div>
+      <div class="mini">
+        <label for="clip"><span>Sagittal cut</span><input type="range" id="clip" min="-75" max="76" step="1" value="76"><output for="clip"></output></label>
+        <label for="alpha"><span>Brightness</span><input type="range" id="alpha" min="0.05" max="1" step="0.05" value="0.55"><output for="alpha"></output></label>
+      </div>
+      <h3>Region of interest</h3>
+      <div class="seg"><button type="button" id="roi" aria-pressed="false">Filter by sphere</button></div>
+      <div class="mini" id="roictl">
+        <label for="rx"><span>x (L–R)</span><input type="range" id="rx" min="-70" max="70" value="0"><output for="rx"></output></label>
+        <label for="ry"><span>y (P–A)</span><input type="range" id="ry" min="-105" max="70" value="-20"><output for="ry"></output></label>
+        <label for="rz"><span>z (I–S)</span><input type="range" id="rz" min="-50" max="80" value="20"><output for="rz"></output></label>
+        <label for="rr"><span>radius</span><input type="range" id="rr" min="3" max="30" value="10"><output for="rr"></output></label>
+      </div>
+      <h3>Tracts <button type="button" id="all" style="min-height:30px;padding:2px 8px;font-size:12px;margin-left:6px">All</button> <button type="button" id="none" style="min-height:30px;padding:2px 8px;font-size:12px">None</button></h3>
+      <div id="tl"></div>
+    </aside>
+    <div id="gl" aria-label="3D tractography of the human brain; drag to rotate, scroll or pinch to zoom">
+      <div id="tld">Loading streamlines…</div>
+      <div class="hud" id="hud"></div>
+      <div class="views"><button type="button" data-v="L">Left</button><button type="button" data-v="R">Right</button><button type="button" data-v="A">Front</button><button type="button" data-v="P">Back</button><button type="button" data-v="S">Top</button><button type="button" data-v="I">Bottom</button></div>
+      <div class="axes">Direction colour: <b style="color:#d93636">left–right</b> · <b style="color:#1f9e3a">front–back</b> · <b style="color:#2f5fd6">up–down</b></div>
+    </div>
+  </div>
+  <p class="small" style="margin-top:12px">Click a tract name to show it alone; tick boxes to combine. Data: HCP-1065 population tractography atlas (Yeh, 2022, <i>Nature Communications</i>; CC BY-SA 4.0), as distributed with DSI Studio, in Montreal Neurological Institute (MNI) space; resampled here to 2 mm steps. Glass brain from the ICBM 2009b brain mask (© McConnell Brain Imaging Centre, redistributed under its permission notice).</p>
+</div></section>
+
+<section class="band alt" id="physics"><div class="wrap">
+  <h2 class="reveal">From random walks of water to white-matter maps</h2>
+  <div class="grid2">
+    <div class="reveal">
+      <p>Water molecules diffuse; in free water their displacement is isotropic, with mean-square displacement \(\langle r^2\rangle=6Dt\). Inside a bundle of axons, membranes and myelin hinder motion across the fibres much more than along them, so diffusion becomes anisotropic. Diffusion MRI measures the signal attenuation along many gradient directions \(\mathbf g\):</p>
+      <div class="eq">$$S(\mathbf g)=S_0\,e^{-b\,\mathbf g^{\!\top}\mathbf D\,\mathbf g}\qquad\text{(diffusion tensor model, DTI)}$$</div>
+      <p>The principal eigenvector of the tensor \(\mathbf D\) points along the fibres; its fractional anisotropy measures how directional diffusion is. Tractography then integrates a curve that follows this direction field:</p>
+      <div class="eq">$$\frac{d\mathbf r}{ds}=\mathbf e_1\big(\mathbf r(s)\big),\qquad\mathbf r(0)=\text{seed}$$</div>
+      <p>This is literally solving an ODE, the same numerical problem as the rest of this site, with Euler or Runge–Kutta steps, stopping when anisotropy drops or the path turns too sharply.</p>
+    </div>
+    <div class="reveal">
+      <h3>Beyond one tensor</h3>
+      <p>A single tensor cannot represent crossing fibres, which affect a large fraction of white-matter voxels. Methods that sample hundreds of directions and many \(b\)-values (\(q\)-space imaging) reconstruct an orientation distribution with several peaks per voxel. The atlas here was built with generalised \(q\)-sampling imaging on 1,065 Human Connectome Project subjects, then curated tract by tract by neuroanatomists (Yeh, 2022).</p>
+      <h3>What it can and cannot tell</h3>
+      <p>Tractography maps where large bundles run, which guides neurosurgery around tumours and helps track disease. It does not show synapses, the direction of signalling, or connection strength in any simple way, and it produces false positives where bundles cross or kiss. The 62-region network below inherits those limits.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="network"><div class="wrap">
+  <p class="kick reveal">Whole-brain model</p>
+  <h2 class="reveal">Turn the map into a dynamical system</h2>
+  <div class="grid2">
+    <div class="reveal">
+      <p>Assign one oscillator to each of 62 cortical regions (Desikan–Killiany–Tourville labels) and couple them through the number of atlas streamlines that join each pair, \(C_{ij}\):</p>
+      <div class="eq">$$\begin{aligned}\dot\theta_i&=\omega_i+\frac{G}{\bar s}\sum_jC_{ij}\sin(\theta_j-\theta_i)\\ \bar s&=\frac1N\sum_{i,j}C_{ij}\end{aligned}$$</div>
+      <p>Switch on <b>Region network</b> in the viewer to see the nodes flash with their phase. Raising the global coupling \(G\) synchronises first the densely wired hubs and then the whole brain: the same transition as the <a href="emergence.html#kuramoto">Kuramoto model</a>, now shaped by real anatomy. Whole-brain models of this family, often with neural-mass nodes instead of phases, are fitted to individual patients to locate epileptogenic networks (the Virtual Epileptic Patient; Wang et al., 2023).</p>
+      <div class="ctl"><label for="G"><span>Global coupling G</span><input type="range" id="G" min="0" max="3" step="0.05" value="0.8"><output for="G"></output></label></div>
+      <p class="readout" id="kread"></p>
+    </div>
+    <div class="reveal">
+      <canvas id="kr" aria-label="Global order parameter over time" height="200"></canvas>
+      <p class="small">Order parameter \(r(t)\) of the 62 regional oscillators. Natural frequencies \(\omega_i\sim\mathcal N(1,0.25^2)\) (arbitrary units), RK4 step 0.02. The regional connectome is derived here from the endpoints of the atlas streamlines (4,800 streamlines join two different cortical regions): coarse and illustrative.</p>
+    </div>
+  </div>
+</div></section>
+
+<script src="vendor/katex/katex.min.js"></script>
+<script src="vendor/katex/auto-render.min.js"></script>
+<script src="js/core.js"></script>
+<script type="module">
+import * as THREE from './vendor/three/three.module.min.js';
+import {OrbitControls} from './vendor/three/OrbitControls.js';
+const $=s=>document.querySelector(s);
+const host=$('#gl');const ld=$('#tld');
+let meta,P,cnt,tid,BV,BF;
+try{
+  const prog={};const upd=()=>{const g=Object.values(prog).reduce((a,b)=>a+b,0);ld.textContent=`Loading streamlines… ${(g/1048576).toFixed(1)} MB`};
+  [meta,P,cnt,tid,BV,BF]=await Promise.all([fetch('data/human.json').then(r=>r.json()),M.bin('data/tracts.i16',Int16Array,(g)=>{prog.a=g;upd()}),M.bin('data/tracts_count.u16',Uint16Array),M.bin('data/tracts_id.u8',Uint8Array),M.bin('data/brain_v.i16',Int16Array),M.bin('data/brain_f.u16',Uint16Array)]);
+}catch(e){ld.textContent='Could not load the atlas: '+e.message;throw e}
+ld.remove();
+const T=meta.tracts,NT=T.length,NS=cnt.length;
+const FAM={Association:['Association',0x4fd1e8],ProjectionBasalGanglia:['Projection: thalamus and basal ganglia',0xffc857],ProjectionBrainstem:['Projection: brainstem and spinal',0xff7a9c],Commissure:['Commissure',0x7ee0a1],Cerebellum:['Cerebellum',0xb49cff],CranialNerve:['Cranial nerves',0xff9a3c]};
+const label=t=>t.label.replace(/^CN([IVX]+)([LR])$/,'Cranial nerve $1 $2').replace(/ L( |$)/,' left$1').replace(/ R( |$)/,' right$1').replace('-lr',' (left to right)').replace('-rl',' (right to left)');
+const tcol=T.map((t,i)=>new THREE.Color().setHSL((i*0.618034)%1,.75,.58));
+/* map MNI (x,y,z) -> scene (x, z, -y): X right, Y up, Z posterior (keeps handedness) */
+const W=(x,y,z)=>[x,z,-y];
+/* build segments */
+let nseg=0;for(let s=0;s<NS;s++)nseg+=cnt[s]-1;
+const pos=new Float32Array(nseg*6),dir=new Float32Array(nseg*6),tc=new Float32Array(nseg*6),fc=new Float32Array(nseg*6),tidA=new Float32Array(nseg*2),pass=new Float32Array(nseg*2).fill(1);
+const sStart=new Uint32Array(NS),sSeg=new Uint32Array(NS);
+{let o=0,k=0;for(let s=0;s<NS;s++){sStart[s]=o;sSeg[s]=k;const n=cnt[s],t=tid[s],c=tcol[t],f=new THREE.Color(FAM[T[t].g][1]);
+  for(let i=0;i<n-1;i++){const a=3*(o+i),b=a+3;const p=W(P[a]/10,P[a+1]/10,P[a+2]/10),q=W(P[b]/10,P[b+1]/10,P[b+2]/10);pos.set(p,6*k);pos.set(q,6*k+3);
+   const dx=Math.abs(q[0]-p[0]),dy=Math.abs(q[2]-p[2]),dz=Math.abs(q[1]-p[1]),L=Math.hypot(dx,dy,dz)||1;const d=[dx/L,dy/L,dz/L];dir.set(d,6*k);dir.set(d,6*k+3);
+   tc.set([c.r,c.g,c.b,c.r,c.g,c.b],6*k);fc.set([f.r,f.g,f.b,f.r,f.g,f.b],6*k);tidA[2*k]=tidA[2*k+1]=t;k++}o+=n}}
+const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('dcol',new THREE.BufferAttribute(dir,3));geo.setAttribute('tcol',new THREE.BufferAttribute(tc,3));geo.setAttribute('fcol',new THREE.BufferAttribute(fc,3));geo.setAttribute('tid',new THREE.BufferAttribute(tidA,1));geo.setAttribute('pass',new THREE.BufferAttribute(pass,1));
+const vis=new Float32Array(NT).fill(1);
+const mat=new THREE.ShaderMaterial({
+  uniforms:{vis:{value:vis},mode:{value:0},clip:{value:200},alpha:{value:.55},dark:{value:0}},
+  vertexShader:`attribute vec3 dcol;attribute vec3 tcol;attribute vec3 fcol;attribute float tid;attribute float pass;uniform float vis[${NT}];uniform int mode;varying vec3 vc;varying float vx;varying float vk;
+   void main(){vk=vis[int(tid+.5)]*pass;vc=mode==0?dcol:(mode==1?tcol:fcol);vx=position.x;gl_Position=vk<.5?vec4(2.,2.,2.,1.):projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`uniform float clip;uniform float alpha;uniform float dark;varying vec3 vc;varying float vx;varying float vk;void main(){if(vx>clip||vk<.5)discard;gl_FragColor=vec4(dark>.5?vc*(.35+.65*alpha):vc*(.4+.45*alpha),1.);}`});
+const fibres=new THREE.LineSegments(geo,mat);
+/* glass brain */
+const bv=new Float32Array(BV.length);for(let i=0;i<BV.length;i+=3)bv.set(W(BV[i]/10,BV[i+1]/10,BV[i+2]/10),i);
+const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(bv,3));bg.setIndex(new THREE.BufferAttribute(BF,1));bg.computeVertexNormals();
+const glass=new THREE.Mesh(bg,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{clip:{value:200},dark:{value:0},col:{value:new THREE.Color()}},
+  vertexShader:`varying vec3 n;varying vec3 v;varying float vx;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=normalize(-mv.xyz);vx=position.x;gl_Position=projectionMatrix*mv;}`,
+  fragmentShader:`uniform float clip;uniform float dark;uniform vec3 col;varying vec3 n;varying vec3 v;varying float vx;void main(){if(vx>clip)discard;float f=pow(1.-abs(dot(n,v)),2.6);gl_FragColor=dark>.5?vec4(col*f*.55,1.):vec4(col,f*.32);}`}));
+/* region network */
+const R=meta.regions.length,Cm=meta.W,cen=meta.centroids.map(c=>W(...c));
+const npos=new Float32Array(R*3);cen.forEach((c,i)=>npos.set(c,3*i));const ph=new Float32Array(R);
+const ng=new THREE.BufferGeometry();ng.setAttribute('position',new THREE.BufferAttribute(npos,3));ng.setAttribute('ph',new THREE.BufferAttribute(ph,1));
+const nodes=new THREE.Points(ng,new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{s:{value:1},dark:{value:0},c1:{value:new THREE.Color()},c2:{value:new THREE.Color()}},
+  vertexShader:`attribute float ph;varying float a;uniform float s;void main(){a=.5+.5*sin(ph);vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;gl_PointSize=s*(10.+22.*a)*(260./-mv.z);}`,
+  fragmentShader:`varying float a;uniform float dark;uniform vec3 c1;uniform vec3 c2;void main(){float r=length(gl_PointCoord-.5);if(r>.5)discard;float h=smoothstep(.5,0.,r);vec3 c=mix(c1,c2,a);gl_FragColor=dark>.5?vec4(c*h*(.4+.9*a),1.):vec4(c,smoothstep(.5,.4,r)*(.35+.65*a));}`}));
+const el=[];let cmax=0;for(let i=0;i<R;i++)for(let j=i+1;j<R;j++)if(Cm[i][j]>0){el.push([i,j,Cm[i][j]]);cmax=Math.max(cmax,Cm[i][j])}
+const ep=new Float32Array(el.length*6),ec=new Float32Array(el.length*6);el.forEach(([i,j,w],k)=>{ep.set(cen[i],6*k);ep.set(cen[j],6*k+3);const a=.15+.85*Math.sqrt(w/cmax);ec.set([a,a,a,a,a,a],6*k)});
+const egeo=new THREE.BufferGeometry();egeo.setAttribute('position',new THREE.BufferAttribute(ep,3));egeo.setAttribute('color',new THREE.BufferAttribute(ec,3));
+const edges=new THREE.LineSegments(egeo,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false}));
+const net=new THREE.Group();net.add(edges,nodes);net.visible=false;
+/* ROI sphere */
+const roiM=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),new THREE.MeshBasicMaterial({color:0xffc857,wireframe:true,transparent:true,opacity:.6}));roiM.visible=false;
+const ecol0=Float32Array.from(ec);
+/* scene */
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));renderer.setClearColor(0x05090f,1);host.appendChild(renderer.domElement);renderer.domElement.style.display='block';
+const scene=new THREE.Scene();scene.add(glass,fibres,net,roiM);
+const cam=new THREE.PerspectiveCamera(30,1,1,3000);const ctl=new OrbitControls(cam,renderer.domElement);ctl.enableDamping=true;ctl.target.set(0,10,15);ctl.autoRotateSpeed=1.2;
+const view=v=>{const d=360*Math.max(1,1.05/cam.aspect),t=ctl.target;const o={L:[-d,0,0],R:[d,0,0],A:[0,0,-d],P:[0,0,d],S:[0,d,0.01],I:[0,-d,0.01]}[v];cam.position.set(t.x+o[0],t.y+o[1],t.z+o[2]);cam.up.set(0,1,0);if(v==='S'||v==='I')cam.up.set(0,0,-1);cam.lookAt(t);ctl.update()};
+const size=()=>{const r=host.getBoundingClientRect();renderer.setSize(r.width,r.height,false);renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';cam.aspect=r.width/Math.max(1,r.height);cam.updateProjectionMatrix();nodes.material.uniforms.s.value=renderer.getPixelRatio()};
+new ResizeObserver(size).observe(host);size();view('L');
+const css=n=>new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue('--'+n).trim());
+const applyPal=()=>{const dk=document.documentElement.dataset.mode==='dark';renderer.setClearColor(css('stage'),1);
+  mat.uniforms.dark.value=glass.material.uniforms.dark.value=nodes.material.uniforms.dark.value=dk?1:0;
+  glass.material.uniforms.col.value=dk?css('cy'):css('ink');glass.material.blending=dk?THREE.AdditiveBlending:THREE.NormalBlending;glass.material.needsUpdate=true;
+  nodes.material.uniforms.c1.value=css('pk');nodes.material.uniforms.c2.value=dk?css('au'):css('au');nodes.material.blending=dk?THREE.AdditiveBlending:THREE.NormalBlending;nodes.material.needsUpdate=true;
+  const ea=css('au');for(let k=0;k<ec.length;k+=3){const a=ecol0[k];ec[k]=ea.r*a;ec[k+1]=ea.g*a;ec[k+2]=ea.b*a}egeo.attributes.color.needsUpdate=true;
+  edges.material.blending=dk?THREE.AdditiveBlending:THREE.NormalBlending;edges.material.opacity=dk?.5:.45;edges.material.needsUpdate=true;roiM.material.color=css('au')};
+applyPal();addEventListener('palette',applyPal);
+document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>view(b.dataset.v)));
+/* tract list */
+const groups={};T.forEach((t,i)=>(groups[t.g]=groups[t.g]||[]).push(i));
+$('#tl').innerHTML=Object.entries(groups).map(([g,ids])=>`<details class="grp" ${g==='Association'?'open':''}><summary><input type="checkbox" data-g="${g}" checked aria-label="Show all ${FAM[g][0]}"> <i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#${FAM[g][1].toString(16).padStart(6,'0')}"></i><span>${FAM[g][0]}</span> <span class="small">${ids.length}</span></summary>${ids.map(i=>`<div class="tr"><input type="checkbox" data-t="${i}" checked aria-label="Show ${M.esc(label(T[i]))}"><i style="background:#${tcol[i].getHexString()}"></i><button type="button" data-solo="${i}">${M.esc(label(T[i]))}</button></div>`).join('')}</details>`).join('');
+const sync=()=>{document.querySelectorAll('[data-t]').forEach(c=>c.checked=vis[+c.dataset.t]>.5);document.querySelectorAll('[data-g]').forEach(c=>{const ids=groups[c.dataset.g];const k=ids.filter(i=>vis[i]>.5).length;c.checked=k===ids.length;c.indeterminate=k>0&&k<ids.length});hud()};
+$('#tl').addEventListener('change',e=>{const t=e.target;if(t.dataset.t!==undefined)vis[+t.dataset.t]=t.checked?1:0;if(t.dataset.g)for(const i of groups[t.dataset.g])vis[i]=t.checked?1:0;sync()});
+$('#tl').addEventListener('click',e=>{const b=e.target.closest('[data-solo]');if(!b)return;vis.fill(0);vis[+b.dataset.solo]=1;sync()});
+$('#all').addEventListener('click',()=>{vis.fill(1);sync()});$('#none').addEventListener('click',()=>{vis.fill(0);sync()});
+/* colour, display */
+$('#cmode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mat.uniforms.mode.value=+b.dataset.m;for(const x of b.parentNode.children)x.setAttribute('aria-pressed',x===b);$('.axes').style.display=b.dataset.m==='0'?'':'none'});
+const tog=(id,f)=>$(id).addEventListener('click',e=>{const v=e.currentTarget.getAttribute('aria-pressed')!=='true';e.currentTarget.setAttribute('aria-pressed',v);f(v)});
+tog('#bglass',v=>glass.visible=v);tog('#bnet',v=>{net.visible=v;mat.uniforms.alpha.value=v?0:+$('#alpha').value;glass.visible=v?false:$('#bglass').getAttribute('aria-pressed')==='true'});tog('#brot',v=>ctl.autoRotate=v);
+M.slider('clip',v=>{mat.uniforms.clip.value=v>=76?200:v;glass.material.uniforms.clip.value=v>=76?200:v},v=>v>=76?'off':v+' mm');
+M.slider('alpha',v=>{if(!net.visible)mat.uniforms.alpha.value=v},v=>v.toFixed(2));
+/* ROI filter */
+let roiOn=false;const roi={x:0,y:-20,z:20,r:10};
+const applyROI=()=>{roiM.visible=roiOn;roiM.position.set(...W(roi.x,roi.y,roi.z));roiM.scale.setScalar(roi.r);
+  if(!roiOn){pass.fill(1)}else{const r2=roi.r*roi.r;for(let s=0;s<NS;s++){const o=sStart[s];let hit=0;for(let i=0;i<cnt[s];i++){const a=3*(o+i);const dx=P[a]/10-roi.x,dy=P[a+1]/10-roi.y,dz=P[a+2]/10-roi.z;if(dx*dx+dy*dy+dz*dz<r2){hit=1;break}}pass.fill(hit,2*sSeg[s],2*(sSeg[s]+cnt[s]-1))}}
+  geo.attributes.pass.needsUpdate=true;hud()};
+for(const k of ['x','y','z','r'])M.slider('r'+k,v=>{roi[k]=v;if(roiOn)applyROI();else{roiM.position.set(...W(roi.x,roi.y,roi.z));roiM.scale.setScalar(roi.r)}},v=>v+' mm');
+tog('#roi',v=>{roiOn=v;applyROI()});
+const hud=()=>{let n=0;const ts=new Map();for(let s=0;s<NS;s++){if(vis[tid[s]]<.5)continue;if(roiOn&&pass[2*sSeg[s]]<.5)continue;n++;ts.set(tid[s],(ts.get(tid[s])||0)+1)}
+  const top=[...ts].sort((a,b)=>b[1]-a[1]).slice(0,4).map(([t,c])=>`${M.esc(label(T[t]))} (${c})`).join(', ');
+  $('#hud').innerHTML=`<b>${n.toLocaleString('en')}</b> streamlines in <b>${ts.size}</b> tracts${roiOn?' through the sphere':''}${roiOn&&top?'<br>'+top:''}`};
+hud();
+/* Kuramoto on the regional connectome */
+let G=.8;const rg=M.rng(3);const om=Array.from({length:R},()=>1+.25*rg.g());let th=Array.from({length:R},()=>rg()*6.283);
+let sbar=0;for(let i=0;i<R;i++)for(let j=0;j<R;j++)sbar+=Cm[i][j];sbar/=R;
+const f=y=>y.map((t,i)=>{let s=0;const Ci=Cm[i];for(let j=0;j<R;j++)if(Ci[j])s+=Ci[j]*Math.sin(y[j]-t);return om[i]+G/sbar*s});
+const rhist=[];const kc=$('#kr');const kx=kc.getContext('2d');
+const drawR=()=>{const w=kc.clientWidth,h=200,d=Math.min(2,devicePixelRatio||1);if(kc.width!==Math.round(w*d)){kc.width=w*d;kc.height=h*d;kc.style.height=h+'px'}kx.setTransform(d,0,0,d,0,0);const c={ctx:kx,w,h};kx.clearRect(0,0,w,h);const A=M.axes(c,[0,500,0,1],{xl:'time',yl:'r(t)',xt:[]});A.draw();M.line(kx,rhist.map((v,i)=>[A.X(i),A.Y(v)]),M.C.pk,2)};
+M.slider('G',v=>G=v,v=>v.toFixed(2));
+let last=performance.now(),on=true;new IntersectionObserver(es=>{on=es.some(e=>e.isIntersecting)}).observe(host);
+const kvis={v:true};new IntersectionObserver(es=>{kvis.v=es[0].isIntersecting}).observe(kc);
+const tick=t=>{last=t;
+  if(net.visible||kvis.v){for(let k=0;k<2;k++)th=M.rk4(f,th,0,.02);let sx=0,sy=0;for(const a of th){sx+=Math.cos(a);sy+=Math.sin(a)}const r=Math.hypot(sx,sy)/R;rhist.push(r);if(rhist.length>500)rhist.shift();
+    for(let i=0;i<R;i++)ph[i]=th[i];ng.attributes.ph.needsUpdate=true;if(kvis.v){drawR();$('#kread').textContent=`r = ${r.toFixed(2)} · ${r>.7?'whole-brain synchrony':r>.35?'partial synchrony: clusters of hubs lock':'incoherent'}`}}
+  if(on){ctl.update();renderer.render(scene,cam)}requestAnimationFrame(tick)};requestAnimationFrame(tick);
+</script>
+</body>
+</html>

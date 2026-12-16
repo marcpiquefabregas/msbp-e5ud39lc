@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Circuits: balance, rhythm and chaos</title>
+<meta name="claude:search" content="Interactive chapter on neural circuits: Wilson–Cowan excitatory–inhibitory populations with phase plane and Hopf bifurcation diagram, random recurrent networks crossing into chaos with their eigenvalue disk, an exact mean-field reduction of spiking networks compared live with a thousand neurons, and a Hopfield associative memory you can corrupt and watch recover.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 30 30%22%3E%3Crect width=%2230%22 height=%2230%22 rx=%227%22 fill=%22%230b1220%22/%3E%3Ccircle cx=%229%22 cy=%2211%22 r=%223%22 fill=%22%23ffc857%22/%3E%3Ccircle cx=%2220%22 cy=%229%22 r=%222.6%22 fill=%22%234fd1e8%22/%3E%3Ccircle cx=%2221%22 cy=%2220%22 r=%223%22 fill=%22%23ff7a9c%22/%3E%3Ccircle cx=%2210%22 cy=%2220%22 r=%222.4%22 fill=%22%234fd1e8%22/%3E%3C/svg%3E">
+<script src="js/palette.js"></script>
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+</head>
+<body>
+<section class="chero"><div class="wrap">
+  <p class="scale">Rung 3 · populations · 10² to 10⁶ cells, milliseconds to seconds</p>
+  <h1>Circuits: an accelerator, a brake, and the edge of chaos</h1>
+  <p class="lead">Put excitatory and inhibitory neurons together and new behaviours appear that no single cell has: population rhythms, a balanced irregular state, chaos, and memories stored as stable patterns. Each is a different attractor of the same kind of equations.</p>
+  <nav class="toc" aria-label="On this page"><a href="#wc">E–I populations</a><a href="#chaos">Transition to chaos</a><a href="#meanfield">Exact mean field</a><a href="#hopfield">Memory as an attractor</a></nav>
+</div></section>
+
+<section class="band" id="wc"><div class="wrap">
+  <p class="kick reveal"><b>1</b>Rhythm from two populations</p>
+  <h2 class="reveal">Wilson–Cowan: when the brake lags, the circuit oscillates</h2>
+  <div class="grid2">
+    <div class="reveal">
+      <p>Wilson and Cowan (1972) described the mean activity of an excitatory population \(E\) and an inhibitory one \(I\), each passed through a sigmoidal response \(S\):</p>
+      <div class="eq">$$\begin{aligned}\tau\dot E&=-E+(k_E-E)\,S_E(c_1E-c_2I+P)\\ \tau\dot I&=-I+(k_I-I)\,S_I(c_3E-c_4I)\end{aligned}$$</div>
+      <p>Excitation feeds itself and drives inhibition; inhibition pulls excitation down. With weak external drive \(P\) the circuit sits at a quiet fixed point. Increase \(P\) and the fixed point turns into an unstable focus surrounded by a limit cycle: a Hopf bifurcation creates a population rhythm. Push further and a second Hopf bifurcation quenches it into a high-activity state.</p>
+      <div class="ctl"><label for="wP"><span>External drive P</span><input type="range" id="wP" min="0" max="3" step="0.05" value="1.25"><output for="wP"></output></label></div>
+      <p class="readout" id="wread"></p>
+      <p class="small">Classic parameters: \(c_1=16,c_2=12,c_3=15,c_4=3\); \(a_E=1.3,\vartheta_E=4\); \(a_I=2,\vartheta_I=3.7\); \(\tau=1\). \(S(x)=\frac{1}{1+e^{-a(x-\vartheta)}}-\frac{1}{1+e^{a\vartheta}}\), \(k=S(\infty)\).</p>
+    </div>
+    <div class="reveal">
+      <div class="stage"><canvas id="wcc" aria-label="E-I phase plane with nullclines and trajectory"></canvas></div>
+      <div class="stage" style="margin-top:12px"><canvas id="wcb" aria-label="Bifurcation diagram: minimum and maximum of E versus drive P"></canvas></div>
+      <p class="small">Top: \(E\)-nullcline (<i class="k cy" aria-hidden="true"></i>), \(I\)-nullcline (<i class="k pk" aria-hidden="true"></i>, dashed), trajectory from (0.1, 0.05). Bottom: min and max of \(E\) after transients for each \(P\); the dashed line is the current \(P\).</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band alt" id="chaos"><div class="wrap">
+  <p class="kick reveal"><b>2</b>Random networks</p>
+  <h2 class="reveal">Strong random coupling makes a network chaotic</h2>
+  <div class="grid2">
+    <div class="reveal">
+      <p>Take \(N\) rate units coupled through a random matrix \(J_{ij}\sim\mathcal N(0,g^2/N)\):</p>
+      <div class="eq">$$\tau\dot x_i=-x_i+\sum_jJ_{ij}\tanh(x_j)$$</div>
+      <p>Around \(x=0\) the Jacobian is \(-\mathbb 1+J\). By the circular law, the eigenvalues of \(J\) fill a disk of radius \(g\). For \(g<1\) every eigenvalue of the Jacobian has negative real part and activity dies out. At \(g=1\) the disk touches the line \(\operatorname{Re}\lambda=1\), and Sompolinsky, Crisanti and Sommers (1988) showed that for \(g>1\) the network settles into self-sustained chaotic fluctuations.</p>
+      <p>Real cortex avoids both silence and runaway excitation by balancing large excitatory and inhibitory inputs, which produces irregular, chaos-like firing (van Vreeswijk and Sompolinsky, 1996).</p>
+      <div class="ctl"><label for="cg"><span>Gain g</span><input type="range" id="cg" min="0.4" max="2.5" step="0.05" value="1.6"><output for="cg"></output></label><button type="button" id="ckick">Kick the network</button></div>
+      <p class="readout" id="cread"></p>
+    </div>
+    <div class="reveal">
+      <div class="stage"><canvas id="ceig" aria-label="Eigenvalues of the coupling matrix in the complex plane with the stability line"></canvas></div>
+      <div class="stage" style="margin-top:12px"><canvas id="ctr" aria-label="Activity traces of six units of the random network"></canvas></div>
+      <p class="small">Top: eigenvalues of one 200 × 200 Gaussian matrix with variance 1/N (computed in advance), scaled by \(g\); dashed circle radius \(g\); <i class="k au" aria-hidden="true"></i> line \(\operatorname{Re}\lambda=1\). Bottom: six units of a live 200-unit network, Euler step 0.1 τ.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="meanfield"><div class="wrap">
+  <p class="kick reveal"><b>3</b>From spikes to populations</p>
+  <h2 class="reveal">An exact mean field: a thousand neurons, two equations</h2>
+  <div class="grid2">
+    <div class="reveal">
+      <p>Wilson–Cowan equations are phenomenological. Montbrió, Pazó and Roxin (2015) derived population equations exactly for quadratic integrate-and-fire neurons, \(\tau\dot v_j=v_j^2+\eta_j+J\tau r+I(t)\), whose excitabilities \(\eta_j\) follow a Lorentzian of centre \(\bar\eta\) and width \(\Delta\). In the limit \(N\to\infty\), the firing rate \(r\) and mean voltage \(v\) obey</p>
+      <div class="eq">$$\begin{aligned}\tau\dot r&=\frac{\Delta}{\pi\tau}+2rv\\ \tau\dot v&=v^2+\bar\eta+J\tau r-(\pi\tau r)^2+I(t)\end{aligned}$$</div>
+      <p>Press run: the <i class="k au" aria-hidden="true"></i> curve integrates the two equations; the <i class="k cy" aria-hidden="true"></i> curve is the measured rate of a network of 1,000 spiking neurons receiving the same input pulse. The damped oscillation is a collective mode that no single neuron has.</p>
+      <div class="ctl"><button type="button" id="mfrun" class="go">Run network and mean field</button></div>
+      <p class="readout" id="mfread"></p>
+    </div>
+    <div class="reveal">
+      <div class="stage"><canvas id="mfc" aria-label="Population firing rate of a spiking network and its exact mean-field prediction"></canvas></div>
+      <p class="small">\(\tau=1\), \(\Delta=1\), \(\bar\eta=-5\), \(J=15\); input \(I=3\) for \(0\le t<30\), else 0. Network: \(\eta_j\) Lorentzian quantiles, Euler step \(10^{-3}\), spike and reset at \(|v|=100\), rate in bins of 0.1. The same Lorentzian trick as in the <a href="emergence.html#kuramoto">Kuramoto model</a>.</p>
+    </div>
+  </div>
+</div></section>
+
+<style>
+#hgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+#hgrid canvas,#hnow{width:100%;image-rendering:pixelated;border-radius:10px;border:1px solid var(--line);background:var(--stage)}
+#hgrid button{padding:0;border:2px solid transparent;background:none;min-height:0}
+#hgrid button[aria-pressed=true]{border-color:var(--cy);background:none}
+</style>
+<section class="band alt" id="hopfield"><div class="wrap">
+  <p class="kick reveal"><b>4</b>Plasticity</p>
+  <h2 class="reveal">A memory is a valley in an energy landscape</h2>
+  <div class="grid2">
+    <div class="reveal">
+      <p>Hopfield (1982) stored patterns \(\xi^\mu\in\{\pm1\}^N\) in symmetric weights with a Hebbian rule, "cells that fire together wire together":</p>
+      <div class="eq">$$\begin{aligned}w_{ij}&=\frac1N\sum_\mu\xi_i^\mu\xi_j^\mu\\ s_i&\leftarrow\operatorname{sign}\Big(\sum_jw_{ij}s_j\Big)\\ E&=-\tfrac12\sum_{ij}w_{ij}s_is_j\end{aligned}$$</div>
+      <p>Each asynchronous update can only lower \(E\), so the network rolls downhill until it stops in a minimum. Learning digs those minima at the stored patterns; recall is the slide from a corrupted cue into the nearest valley. Capacity is about \(0.14N\) patterns before spurious valleys take over (Amit, Gutfreund and Sompolinsky, 1985).</p>
+      <p>Pick a memory, corrupt it, and let the network recall.</p>
+      <div id="hgrid"></div>
+      <div class="ctl"><label for="hn"><span>Noise</span><input type="range" id="hn" min="0" max="0.5" step="0.02" value="0.3"><output for="hn"></output></label><button type="button" id="hgo" class="go">Corrupt and recall</button></div>
+      <p class="readout" id="hread"></p>
+    </div>
+    <div class="reveal">
+      <canvas id="hnow" width="20" height="20" style="max-width:300px" aria-label="Current state of the 400-neuron Hopfield network"></canvas>
+      <div class="stage" style="margin-top:12px"><canvas id="hen" aria-label="Energy of the network during recall"></canvas></div>
+    </div>
+  </div>
+</div></section>
+
+<script src="vendor/katex/katex.min.js"></script>
+<script src="vendor/katex/auto-render.min.js"></script>
+<script src="js/core.js"></script>
+<script>
+{
+/* ---------- Wilson–Cowan ---------- */
+const S=(z,a,t)=>1/(1+Math.exp(-a*(z-t)))-1/(1+Math.exp(a*t));
+const ke=1-1/(1+Math.exp(1.3*4)),ki=1-1/(1+Math.exp(2*3.7));
+const fE=(E,I,P)=>-E+(ke-E)*S(16*E-12*I+P,1.3,4),fI=(E,I)=>-I+(ki-I)*S(15*E-3*I,2,3.7);
+const sim=(P,T,dt=.02)=>{let y=[.1,.05];const o=[];const f=y=>[fE(y[0],y[1],P),fI(y[0],y[1])];for(let k=0;k<T/dt;k++){y=M.rk4(f,y,0,dt);o.push(y)}return o};
+let bif=null,P=1.25;const wc=M.canvas(document.getElementById('wcc'),w=>Math.min(380,w*.8)),wb=M.canvas(document.getElementById('wcb'),w=>Math.min(220,w*.45));
+const drawW=()=>{const g=wc.ctx;g.clearRect(0,0,wc.w,wc.h);const box=[0,.5,0,.5];const A=M.axes(wc,box,{xl:'E',yl:'I'});A.draw();
+ M.contour((E,I)=>fE(E,I,P),box,140,A.X,A.Y,g,M.C.cy,2.5);M.contour((E,I)=>fI(E,I),box,140,A.X,A.Y,g,M.C.pk,2.5,[6,4]);
+ const tr=sim(P,120);M.line(g,tr.filter((_,k)=>k%3===0).map(([e,i])=>[A.X(e),A.Y(i)]),M.C.ink,1.6);const L=tr[tr.length-1];M.dot(g,A.X(L[0]),A.Y(L[1]),5,M.C.au);
+ let mn=9,mx=-9;for(let k=Math.floor(tr.length*.6);k<tr.length;k++){mn=Math.min(mn,tr[k][0]);mx=Math.max(mx,tr[k][0])}
+ document.getElementById('wread').textContent=mx-mn>.01?`Limit cycle: the population oscillates (E between ${mn.toFixed(2)} and ${mx.toFixed(2)})`:`Stable fixed point at E = ${mx.toFixed(3)}`;
+ if(!bif){bif=[];for(let p=0;p<=3.0001;p+=.05){const t=sim(p,160);let a=9,b=-9;for(let k=Math.floor(t.length*.6);k<t.length;k++){a=Math.min(a,t[k][0]);b=Math.max(b,t[k][0])}bif.push([p,a,b])}}
+ const h=wb.ctx;h.clearRect(0,0,wb.w,wb.h);const B=M.axes(wb,[0,3,0,.4],{xl:'drive P',yl:'E (min, max)'});B.draw();
+ for(const [p,a,b] of bif){const o=b-a>.01;M.dot(h,B.X(p),B.Y(a),3,o?M.C.pk:M.C.cy);if(o)M.dot(h,B.X(p),B.Y(b),3,M.C.pk)}
+ const os=bif.filter(b=>b[2]-b[1]>.01);if(os.length){h.fillStyle=M.C.ink;h.font='12px Inter';h.fillText('Hopf',B.X(os[0][0])-34,B.Y(os[0][2]));h.fillText('Hopf',B.X(os[os.length-1][0])+6,B.Y(os[os.length-1][2]))}
+ h.setLineDash([4,3]);M.line(h,[[B.X(P),B.Y(0)],[B.X(P),B.Y(.4)]],M.C.au,1.3);h.setLineDash([])};
+for(const c of [wc,wb])new ResizeObserver(()=>{c.fit();drawW()}).observe(c.el);
+M.slider('wP',v=>{P=v;drawW()},v=>v.toFixed(2));
+
+/* ---------- random network ---------- */
+const EV='-1.019,0.156;0.787,0.640;0.119,1.003;-0.002,0.999;0.493,0.859;-0.629,0.747;-0.928,0.304;0.970,0.103;0.900,0.346;-0.368,0.882;0.949,0.000;0.346,0.876;0.760,0.549;-0.935,0.000;0.876,0.328;-0.838,0.388;-0.657,0.631;0.596,0.682;-0.407,0.808;0.367,0.824;-0.126,0.886;-0.516,0.713;-0.189,0.845;-0.805,0.316;0.118,0.850;0.783,0.347;-0.061,0.848;0.272,0.800;-0.841,0.077;-0.688,0.486;-0.292,0.789;0.563,0.619;-0.644,0.527;-0.725,0.401;0.784,0.168;0.140,0.789;-0.774,0.194;0.798,0.000;0.616,0.495;0.468,0.633;0.666,0.388;-0.434,0.635;0.740,0.206;-0.038,0.752;-0.611,0.433;-0.725,0.111;0.300,0.669;0.674,0.272;0.045,0.722;-0.275,0.661;0.557,0.432;-0.586,0.391;-0.471,0.520;0.400,0.562;0.687,0.000;0.259,0.631;-0.666,0.100;0.639,0.178;-0.334,0.567;-0.160,0.636;0.150,0.622;0.400,0.486;0.457,0.420;-0.594,0.155;0.002,0.606;-0.587,0.000;-0.506,0.284;0.437,0.348;0.275,0.472;0.195,0.499;-0.420,0.326;0.526,0.006;0.444,0.272;0.064,0.509;-0.508,0.042;-0.209,0.444;-0.289,0.396;-0.437,0.207;0.334,0.348;-0.381,0.296;0.444,0.166;-0.113,0.456;0.041,0.445;0.182,0.405;-0.125,0.414;-0.348,0.242;0.317,0.272;0.409,0.057;-0.375,0.000;-0.083,0.363;-0.346,0.000;0.325,0.079;0.202,0.246;-0.124,0.284;-0.259,0.146;-0.188,0.218;0.276,0.070;-0.206,0.074;0.109,0.187;-0.024,0.209;0.144,0.105;0.038,0.138;-0.022,0.088;-0.049,0.000'.split(';').map(s=>s.split(',').map(Number));
+let g=1.6;const N=200,r=M.rng(21);const J=Array.from({length:N},()=>Float32Array.from({length:N},()=>r.g()/Math.sqrt(N)));let x=Float32Array.from({length:N},()=>r.g());const hist=[];
+const ce=M.canvas(document.getElementById('ceig'),w=>Math.min(300,w*.62)),ct=M.canvas(document.getElementById('ctr'),w=>Math.min(220,w*.45));
+const drawE=()=>{const q=ce.ctx;q.clearRect(0,0,ce.w,ce.h);const s=2.7*ce.w/ce.h;const A=M.axes(ce,[-s,s,-2.7,2.7],{xl:'Re λ',yl:'Im λ'});A.draw();
+ q.setLineDash([4,4]);q.strokeStyle=M.C.mute;q.beginPath();q.ellipse(A.X(0),A.Y(0),A.X(g)-A.X(0),A.Y(0)-A.Y(g),0,0,7);q.stroke();q.setLineDash([]);
+ M.line(q,[[A.X(1),A.Y(-2.7)],[A.X(1),A.Y(2.7)]],M.C.au,2.5);let un=0;
+ for(const [a,b] of EV)for(const sg of b?[1,-1]:[1]){const re=g*a;if(re>1)un++;M.dot(q,A.X(re),A.Y(sg*g*b),2.6,re>1?M.C.pk:M.C.cy)}
+ return un};
+new ResizeObserver(()=>{ce.fit();ct.fit();drawE()}).observe(ce.el);
+M.slider('cg',v=>{g=v;const un=drawE();document.getElementById('cread').textContent=g<1?'g < 1: all eigenvalues left of the line; activity decays to zero':`g > 1: ${un} eigenvalues past the line; the zero state is unstable and activity turns chaotic`},v=>v.toFixed(2));
+document.getElementById('ckick').addEventListener('click',()=>{for(let i=0;i<N;i++)x[i]=1.5*r.g()});
+M.loop(ct.el,()=>{for(let s=0;s<2;s++){const t=x.map(Math.tanh);const n=new Float32Array(N);for(let i=0;i<N;i++){let a=0;const Ji=J[i];for(let j=0;j<N;j++)a+=Ji[j]*t[j];n[i]=x[i]+.1*(-x[i]+g*a)}x=n}
+ hist.push(Array.from(x.slice(0,6)));if(hist.length>300)hist.shift();const q=ct.ctx;q.clearRect(0,0,ct.w,ct.h);const A=M.axes(ct,[0,300,-3,3],{xl:'time',yl:'x_i',xt:[]});A.draw();
+ const C=[M.C.cy,M.C.au,M.C.pk,M.C.gr,M.C.vi,M.C.ink];for(let k=0;k<6;k++)M.line(q,hist.map((h,i)=>[A.X(i),A.Y(h[k])]),C[k],1.5)});
+
+/* ---------- exact mean field ---------- */
+const mf=M.canvas(document.getElementById('mfc'),w=>Math.min(320,w*.62));let MF=null;
+const drawMF=()=>{const q=mf.ctx;q.clearRect(0,0,mf.w,mf.h);const A=M.axes(mf,[-10,60,0,2.6],{xl:'time',yl:'rate r'});A.draw();q.fillStyle=M.a('au',.08);q.fillRect(A.X(0),A.Y(2.6),A.X(30)-A.X(0),A.Y(0)-A.Y(2.6));
+ if(MF){M.line(q,MF.net.map(([t,v])=>[A.X(t),A.Y(v)]),M.C.cy,1.6);M.line(q,MF.ode.map(([t,v])=>[A.X(t),A.Y(v)]),M.C.au,2.6)}};
+new ResizeObserver(()=>{mf.fit();drawMF()}).observe(mf.el);
+const mfo=new IntersectionObserver(es=>{if(es[0].isIntersecting){mfo.disconnect();document.getElementById('mfrun').click()}});mfo.observe(mf.el);
+document.getElementById('mfrun').addEventListener('click',e=>{e.target.disabled=true;document.getElementById('mfread').textContent='Simulating 1,000 neurons…';setTimeout(()=>{
+ const Nn=1000,D=1,eb=-5,Jc=15,dt=1e-3,vp=100;const eta=Float64Array.from({length:Nn},(_,i)=>eb+D*Math.tan(Math.PI*(i+.5)/Nn-Math.PI/2));const v=new Float64Array(Nn).fill(-2);
+ const In=t=>t>=0&&t<30?3:0;let rr=0,cnt=0,bin=0;const net=[];const ref=new Float64Array(Nn);
+ for(let t=-10;t<60;t+=dt){let sp=0;for(let j=0;j<Nn;j++){if(ref[j]>0){ref[j]-=dt;if(ref[j]<=0)v[j]=-vp;continue}v[j]+=dt*(v[j]*v[j]+eta[j]+Jc*rr+In(t));if(v[j]>=vp){sp++;ref[j]=2/vp;v[j]=vp}}
+  const inst=sp/(Nn*dt);rr=rr+(inst-rr)*Math.min(1,dt/.01);cnt+=sp;bin+=dt;if(bin>=.1){net.push([t,cnt/(Nn*bin)]);cnt=0;bin=0}}
+ let y=[.1,-2];const ode=[];const f=(y,t)=>[D/Math.PI+2*y[0]*y[1],y[1]*y[1]+eb+Jc*y[0]-(Math.PI*y[0])**2+In(t)];for(let t=-10;t<60;t+=.01){y=M.rk4(f,y,t,.01);ode.push([t,y[0]])}
+ MF={net,ode:ode.filter((_,i)=>i%5===0)};drawMF();e.target.disabled=false;document.getElementById('mfread').innerHTML='<i class="k cy" aria-hidden="true"></i> 1,000 spiking neurons · <i class="k au" aria-hidden="true"></i> the two mean-field equations'},30)});
+
+/* ---------- Hopfield ---------- */
+const n=20,NN=n*n;const pat=[];const shp=[
+ (i,j)=>Math.hypot(i-9.5,j-9.5)<8&&Math.hypot(i-9.5,j-9.5)>4.5,
+ (i,j)=>Math.abs(i-j)<2.5||Math.abs(i+j-19)<2.5,
+ (i,j)=>(j>3&&j<16&&(i<4||i>15||Math.abs(i-9.5)<1.5))];
+for(const f of shp){const p=new Int8Array(NN);for(let i=0;i<n;i++)for(let j=0;j<n;j++)p[i*n+j]=f(j,i)?1:-1;pat.push(p)}
+const W=Array.from({length:NN},()=>new Float32Array(NN));for(const p of pat)for(let i=0;i<NN;i++)for(let j=0;j<NN;j++)if(i!==j)W[i][j]+=p[i]*p[j]/NN;
+let s=Int8Array.from(pat[0]),cur=0,noise=.3,E=[];const en=x=>{let e=0;for(let i=0;i<NN;i++){let h=0;for(let j=0;j<NN;j++)h+=W[i][j]*x[j];e-=.5*h*x[i]}return e};
+const paint=(cv,x)=>{const c=cv.getContext('2d');const im=c.createImageData(n,n);const A1=M.rgb('cy'),A0=M.rgb('grid');for(let i=0;i<NN;i++){const on=x[i]>0,q=on?A1:A0;im.data[4*i]=q[0];im.data[4*i+1]=q[1];im.data[4*i+2]=q[2];im.data[4*i+3]=255}c.putImageData(im,0,0)};
+document.getElementById('hgrid').innerHTML=pat.map((_,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===0}" aria-label="Memory ${i+1}"><canvas width="20" height="20"></canvas></button>`).join('');
+document.querySelectorAll('#hgrid canvas').forEach((c,i)=>paint(c,pat[i]));
+const now=document.getElementById('hnow');paint(now,s);const he=M.canvas(document.getElementById('hen'),w=>Math.min(180,w*.4));
+const drawH=()=>{const q=he.ctx;q.clearRect(0,0,he.w,he.h);const lo=Math.min(-.5,...E.map(e=>e[1]),en(pat[cur])),hi=Math.max(0,...E.map(e=>e[1]));const A=M.axes(he,[0,Math.max(1,E.length?E[E.length-1][0]:1),lo*1.05,hi+.5],{xl:'updates',yl:'energy E'});A.draw();M.line(q,E.map(([t,e])=>[A.X(t),A.Y(e)]),M.C.au,2.5)};
+new ResizeObserver(()=>{he.fit();drawH()}).observe(he.el);
+addEventListener('palette',()=>{document.querySelectorAll('#hgrid canvas').forEach((c,i)=>paint(c,pat[i]));paint(now,s)});
+document.getElementById('hgrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=+b.dataset.i;for(const x of b.parentNode.children)x.setAttribute('aria-pressed',x===b);s=Int8Array.from(pat[cur]);paint(now,s);E=[];drawH()});
+M.slider('hn',v=>noise=v,v=>v.toFixed(2));
+let running=false;document.getElementById('hgo').addEventListener('click',()=>{if(running)return;running=true;const r=M.rng(Date.now()%1e6);s=Int8Array.from(pat[cur]);for(let i=0;i<NN;i++)if(r()<noise)s[i]*=-1;E=[[0,en(s)]];paint(now,s);drawH();let k=0;
+ const order=Array.from({length:NN},(_,i)=>i).sort(()=>r()-.5);
+ const tick=()=>{for(let m=0;m<16&&k<NN*2;m++,k++){const i=order[k%NN];let h=0;for(let j=0;j<NN;j++)h+=W[i][j]*s[j];s[i]=h>=0?1:-1}E.push([k,en(s)]);paint(now,s);drawH();
+  let ov=0;for(let i=0;i<NN;i++)ov+=s[i]*pat[cur][i];document.getElementById('hread').textContent=`Overlap with the stored memory: ${(ov/NN).toFixed(2)} (1 = perfect recall)`;
+  if(k<NN*2)setTimeout(tick,M.reduced?0:30);else running=false};tick()});
+}
+</script>
+</body>
+</html>

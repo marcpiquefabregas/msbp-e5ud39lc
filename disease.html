@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>When dynamics break</title>
+<meta name="claude:search" content="Interactive chapter on brain disease as a dynamical-systems problem: misfolded proteins spreading along a human connectome by network diffusion, seizures as fast–slow bursting with onset and offset bifurcations, and early-warning signals of critical slowing down with rolling variance and autocorrelation.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 30 30%22%3E%3Crect width=%2230%22 height=%2230%22 rx=%227%22 fill=%22%230b1220%22/%3E%3Ccircle cx=%229%22 cy=%2211%22 r=%223%22 fill=%22%23ffc857%22/%3E%3Ccircle cx=%2220%22 cy=%229%22 r=%222.6%22 fill=%22%234fd1e8%22/%3E%3Ccircle cx=%2221%22 cy=%2220%22 r=%223%22 fill=%22%23ff7a9c%22/%3E%3Ccircle cx=%2210%22 cy=%2220%22 r=%222.4%22 fill=%22%234fd1e8%22/%3E%3C/svg%3E">
+<script src="js/palette.js"></script>
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+</head>
+<body>
+<section class="chero"><div class="wrap">
+  <p class="scale">Rung 6 · pathology · months to years, and the seconds of a seizure</p>
+  <h1>When dynamics break</h1>
+  <p class="lead">Disease rarely adds a new mechanism. More often it moves parameters slowly, through the third clock, until the fast dynamics change qualitatively. That gives three questions with mathematical answers: how damage spreads over the network, how a healthy rhythm tips into a pathological one, and whether the tipping can be seen coming.</p>
+  <nav class="toc" aria-label="On this page"><a href="#spread">Spread on the connectome</a><a href="#seizure">Seizures as bifurcations</a><a href="#warning">Early warning</a></nav>
+</div></section>
+
+<style>.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}}</style>
+<section class="band" id="spread"><div class="wrap">
+  <p class="kick reveal"><b>1</b>Neurodegeneration</p>
+  <h2 class="reveal">Misfolded proteins travel along the wiring</h2>
+  <div class="grid2">
+    <div class="reveal">
+      <p>In Alzheimer's disease, tau pathology appears first in the entorhinal cortex and then reaches regions in a stereotyped order (Braak staging). Raj, Kuceyeski and Weiner (2012) proposed that the spread is diffusion on the structural connectome. With adjacency \(A\), degree matrix \(D\) and graph Laplacian \(L=D-A\):</p>
+      <div class="eq">$$\begin{aligned}\dot{\mathbf c}&=-\beta L\,\mathbf c&&\text{diffusion}\\ \dot{\mathbf c}&=-\rho L\,\mathbf c+\alpha\,\mathbf c\odot(1-\mathbf c)&&\text{+ growth}\end{aligned}$$</div>
+      <p>The second form, a network Fisher–Kolmogorov equation (Fornari et al., 2019), produces an invasion front: each region fills up and passes the load to its neighbours. Choose a seed and press play; colour shows the regional load on the 62-region network derived from the tractography atlas.</p>
+      <div class="ctl">
+        <label for="seed"><span>Seed region</span><select id="seed"></select></label>
+        <button type="button" data-m="d" aria-pressed="false">Diffusion</button><button type="button" data-m="f" aria-pressed="true">Fisher–Kolmogorov</button>
+        <button type="button" id="dplay" class="go">Play</button>
+      </div>
+      <div class="ctl"><label for="dt"><span>Time</span><input type="range" id="dt" min="0" max="40" step="0.2" value="0"><output for="dt"></output></label></div>
+      <p class="readout" id="dread"></p>
+    </div>
+    <div class="reveal">
+      <div class="two"><div class="stage"><canvas id="dax" aria-label="Axial view of 62 cortical regions coloured by protein load"></canvas></div><div class="stage"><canvas id="dsg" aria-label="Side view of the same regions"></canvas></div></div>
+      <div class="stage" style="margin-top:12px"><canvas id="dcu" aria-label="Load over time in each region"></canvas></div>
+      <p class="small">Top: regions seen from above and from the left (MNI centroids, size and colour by load). Bottom: load in every region against time; the <i class="k au" aria-hidden="true"></i> curve is the seed. \(\beta=\rho=1\) on the Laplacian normalised by mean degree, \(\alpha=0.5\). Coarse regional network derived from atlas streamline endpoints, for illustration.</p>
+    </div>
+  </div>
+  <details class="deep reveal"><summary>Go deeper: the Laplacian's eigenmodes decide the pattern</summary><div>
+    <p>\(L\) is symmetric and positive semi-definite, so \(L=\sum_k\lambda_k\mathbf u_k\mathbf u_k^{\!\top}\) with \(0=\lambda_1\le\lambda_2\le\dots\). The diffusion solution is</p>
+    <div class="eq">$$\mathbf c(t)=e^{-\beta Lt}\mathbf c_0=\sum_k e^{-\beta\lambda_kt}\,(\mathbf u_k^{\!\top}\mathbf c_0)\,\mathbf u_k .$$</div>
+    <p>Fast modes (large \(\lambda_k\)) die quickly; at long times only the slowest non-trivial modes survive, so the pattern of atrophy is predicted by a few low-frequency eigenvectors of the connectome, independently of the precise seed. This is the core claim of the network diffusion model, which matched atrophy patterns in Alzheimer's disease and frontotemporal dementia (Raj et al., 2012). \(\lambda_2\), the algebraic connectivity, sets the slowest relaxation time \(1/(\beta\lambda_2)\). Pure diffusion conserves the total load, \(\mathbf 1^{\!\top}L=0\); the logistic term breaks this and lets the pathology grow.</p>
+  </div></details>
+</div></section>
+
+<section class="band alt" id="seizure"><div class="wrap">
+  <p class="kick reveal"><b>2</b>Epilepsy</p>
+  <h2 class="reveal">A seizure is a trip around a hysteresis loop</h2>
+  <div class="grid2">
+    <div class="reveal">
+      <p>Seizures start and stop abruptly, which points to bifurcations, and they recur, which points to a slow variable that drives the fast system back and forth across them. Jirsa et al. (2014) built this into the Epileptor model and classified seizures by their onset and offset bifurcations; Saggio et al. (2020) found 16 such "dynamotypes" in recordings from many patients.</p>
+      <p>A minimal fast–slow burster shows the mechanism. The fast variable is a subcritical Hopf normal form; the slow variable \(\mu\), an excitability, rises during rest and falls during seizures:</p>
+      <div class="eq">$$\begin{aligned}\dot z&=(\mu+i\omega)z+|z|^2z-|z|^4z\\ \dot\mu&=\varepsilon\,(a-b|z|^2)\end{aligned}$$</div>
+      <p>At rest \(\mu\) creeps up until the quiet state loses stability at \(\mu=0\): onset, an abrupt jump to large oscillations. During the seizure \(\mu\) falls until the large cycle disappears in a fold at \(\mu=-1/4\): offset. Between those values rest and seizure coexist, which is why a small push can trigger or stop a seizure.</p>
+      <div class="ctl"><label for="se"><span>Slow rate ε</span><input type="range" id="se" min="0.002" max="0.03" step="0.001" value="0.01"><output for="se"></output></label>
+      <label for="sa"><span>Drive a</span><input type="range" id="sa" min="-0.05" max="0.3" step="0.01" value="0.15"><output for="sa"></output></label></div>
+      <p class="readout" id="sread"></p>
+    </div>
+    <div class="reveal">
+      <div class="stage"><canvas id="sx" aria-label="Simulated signal showing recurrent seizure-like bursts and the slow variable"></canvas></div>
+      <div class="stage" style="margin-top:12px"><canvas id="sb" aria-label="Bifurcation diagram of oscillation amplitude versus mu with the trajectory looping around it"></canvas></div>
+      <p class="small">Top: \(\operatorname{Re}z\) (<i class="k cy" aria-hidden="true"></i>) and \(\mu\) (<i class="k au" aria-hidden="true"></i>). Bottom: amplitude \(|z|\) against \(\mu\): solid branches are stable, dashed unstable; the <i class="k pk" aria-hidden="true"></i> path is the simulation. \(\omega=12\), \(b=0.6\), weak noise \(\sigma=10^{-3}\), Euler–Maruyama step 0.005. With \(a<0\) excitability never reaches onset: no seizures.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="warning"><div class="wrap">
+  <p class="kick reveal"><b>3</b>Prediction</p>
+  <h2 class="reveal">Systems slow down before they tip</h2>
+  <div class="grid2">
+    <div class="reveal">
+      <p>Close to a bifurcation the dominant eigenvalue \(\lambda\) of the resting state approaches zero, so the system recovers from small perturbations ever more slowly. Linearising with noise gives an Ornstein–Uhlenbeck (OU) process:</p>
+      <div class="eq">$$dx=\lambda x\,dt+\sigma\,dW$$ $$\operatorname{Var}x=\frac{\sigma^2}{2|\lambda|},\qquad\rho(\Delta t)=e^{\lambda\Delta t}$$</div>
+      <p>As \(\lambda\to0^-\), variance grows and the lag-one autocorrelation tends to one, without any knowledge of the underlying model (Scheffer et al., 2009). In intracranial electroencephalography (EEG), such markers fluctuate over hours to days and track seizure risk (Maturana et al., 2020).</p>
+      <p>Press run: \(\lambda\) drifts slowly from −2 towards 0. Watch the rolling statistics climb before the transition.</p>
+      <div class="ctl"><button type="button" id="wrun" class="go">Run the approach</button></div>
+      <p class="readout" id="wread"></p>
+    </div>
+    <div class="reveal">
+      <div class="stage"><canvas id="wx" aria-label="Noisy signal approaching a tipping point"></canvas></div>
+      <div class="stage" style="margin-top:12px"><canvas id="wv" aria-label="Rolling variance and lag-one autocorrelation rising before the transition"></canvas></div>
+      <p class="small">Simulated \(dx=(\lambda x+x^2)\,dt+\sigma\,dW\): the quiet state \(x=0\) meets an unstable state at \(\lambda=0\) (a saddle-node), and noise pushes the system over shortly before. \(\sigma=0.1\), step 0.01, rolling window of 30 time units, lag 0.1. Autocorrelation in <i class="k pk" aria-hidden="true"></i>, variance (rescaled) in <i class="k au" aria-hidden="true"></i>.</p>
+    </div>
+  </div>
+  <details class="deep reveal"><summary>Go deeper: why autocorrelation and variance must rise</summary><div>
+    <p>Sampling the OU process every \(\Delta t\) gives a first-order autoregressive, AR(1), process \(x_{n+1}=\phi x_n+\eta_n\) with \(\phi=e^{\lambda\Delta t}\) and \(\operatorname{Var}\eta=\sigma^2(1-\phi^2)/(2|\lambda|)\). Its stationary variance is \(\operatorname{Var}\eta/(1-\phi^2)=\sigma^2/(2|\lambda|)\) and its lag-one autocorrelation is \(\phi\). Both are monotone in \(\lambda\) and diverge, or tend to one, as \(\lambda\to0\). The argument needs only a smooth approach to a local bifurcation where one eigenvalue goes to zero (saddle-node, transcritical, pitchfork) or to the imaginary axis (Hopf, where the relevant time is \(1/|\operatorname{Re}\lambda|\)). It fails for transitions induced purely by noise, or for global bifurcations with no slowing, which is one reason seizure prediction remains hard.</p>
+  </div></details>
+</div></section>
+
+<script src="vendor/katex/katex.min.js"></script>
+<script src="vendor/katex/auto-render.min.js"></script>
+<script src="js/core.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+/* ---------- network spread ---------- */
+fetch('data/human.json').then(r=>r.json()).then(H=>{
+ const R=H.regions.length,A=H.W.map(r=>r.map(v=>v>0?Math.log1p(v):0)),deg=A.map(r=>r.reduce((a,b)=>a+b,0)),dm=deg.reduce((a,b)=>a+b)/R;
+ const nice=n=>n.replace(/_/g,' ').replace(/^left /,'Left ').replace(/^right /,'Right ');
+ $('#seed').innerHTML=H.regions.map((n,i)=>`<option value="${i}"${n==='left_entorhinal'?' selected':''}>${M.esc(nice(n))}</option>`).join('');
+ let mode='f',seed=H.regions.indexOf('left_entorhinal'),T=0,run=null;
+ const simulate=()=>{const dt=.05,out=[];let c=new Float64Array(R);c[seed]=mode==='f'?.2:1;for(let s=0;s<=800;s++){if(s%4===0)out.push(Float64Array.from(c));const n=new Float64Array(R);for(let i=0;i<R;i++){let l=deg[i]*c[i];for(let j=0;j<R;j++)if(A[i][j])l-=A[i][j]*c[j];n[i]=c[i]+dt*(-l/dm+(mode==='f'?.5*c[i]*(1-c[i]):0))}c=n}return out};
+ run=simulate();
+ const ax=M.canvas($('#dax'),w=>w*1.15),sg=M.canvas($('#dsg'),w=>w*.85),cu=M.canvas($('#dcu'),w=>Math.min(260,w*.5));
+ const colr=v=>{const q=v<.5?M.mix(M.rgb('grid'),M.rgb('au'),v*2):M.mix(M.rgb('au'),M.rgb('pk'),(v-.5)*2);return `rgb(${q.map(Math.round).join(',')})`};
+ const brain=(c,proj,box,label)=>{const g=c.ctx;g.clearRect(0,0,c.w,c.h);const X=x=>(x-box[0])/(box[1]-box[0])*(c.w-20)+10,Y=y=>c.h-10-(y-box[2])/(box[3]-box[2])*(c.h-20);
+  const st=run[Math.min(run.length-1,Math.round(T/.2))];const mx=mode==='f'?1:Math.max(...st);
+  g.strokeStyle=M.a('mute',.12);g.lineWidth=1;for(let i=0;i<R;i++)for(let j=i+1;j<R;j++)if(A[i][j]>2.5){const p=proj(H.centroids[i]),q=proj(H.centroids[j]);g.beginPath();g.moveTo(X(p[0]),Y(p[1]));g.lineTo(X(q[0]),Y(q[1]));g.stroke()}
+  const ord=[...Array(R).keys()].sort((a,b)=>st[a]-st[b]);for(const i of ord){const p=proj(H.centroids[i]),v=Math.min(1,st[i]/mx);M.dot(g,X(p[0]),Y(p[1]),4+9*v,colr(v));if(i===seed){g.strokeStyle=M.C.au;g.lineWidth=2;g.beginPath();g.arc(X(p[0]),Y(p[1]),6+9*v,0,7);g.stroke()}}
+  g.fillStyle=M.C.mute;g.font='12px Inter';g.fillText(label,10,16)};
+ const draw=()=>{brain(ax,c=>[c[0],c[1]],[-75,75,-110,75],'From above · front up');brain(sg,c=>[-c[1],c[2]],[-75,110,-50,85],'From the left · front left');
+  const g=cu.ctx;g.clearRect(0,0,cu.w,cu.h);const mx=mode==='f'?1:1;const B=M.axes(cu,[0,40,0,mode==='f'?1:.25],{xl:'time',yl:'load c'});B.draw();
+  for(let i=0;i<R;i++)if(i!==seed)M.line(g,run.map((s,k)=>[B.X(k*.2),B.Y(Math.min(1,s[i]))]),M.a('cy',.35),1);M.line(g,run.map((s,k)=>[B.X(k*.2),B.Y(Math.min(1,s[seed]))]),M.C.au,2.5);
+  g.setLineDash([4,3]);M.line(g,[[B.X(T),B.Y(0)],[B.X(T),B.Y(1)]],M.C.ink,1);g.setLineDash([]);
+  const st=run[Math.min(run.length-1,Math.round(T/.2))];const reached=st.filter(v=>v>(mode==='f'?.5:.02)).length;$('#dread').textContent=`${reached} of ${R} regions ${mode==='f'?'more than half loaded':'above 2% of the seed load'} at t = ${T.toFixed(1)}`};
+ for(const c of [ax,sg,cu])new ResizeObserver(()=>{c.fit();draw()}).observe(c.el);
+ const ts=M.slider('dt',v=>{T=v;draw()},v=>v.toFixed(1));
+ $('#seed').addEventListener('change',e=>{seed=+e.target.value;run=simulate();draw()});
+ document.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.m;document.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b));run=simulate();draw()}));
+ let pl=0;$('#dplay').addEventListener('click',()=>{if(pl){cancelAnimationFrame(pl);pl=0;$('#dplay').textContent='Play';return}$('#dplay').textContent='Pause';if(T>=40)T=0;const st=()=>{T=Math.min(40,T+.12);ts.value=T;ts.dispatchEvent(new Event('input'));if(T<40)pl=requestAnimationFrame(st);else{pl=0;$('#dplay').textContent='Play'}};pl=requestAnimationFrame(st)});
+});
+
+/* ---------- fast–slow seizure model ---------- */
+let eps=.01,a=.15;const b=.6,w=12;let z=[1e-3,0],mu=-.1;const hx=[],hm=[],path=[];const rn=M.rng(8);
+const sx=M.canvas($('#sx'),w=>Math.min(240,w*.48)),sb=M.canvas($('#sb'),w=>Math.min(260,w*.55));
+for(const c of [sx,sb])new ResizeObserver(()=>c.fit()).observe(c.el);
+M.slider('se',v=>eps=v,v=>v.toFixed(3));M.slider('sa',v=>a=v,v=>v.toFixed(2));
+let nseiz=0,inS=false;
+M.loop(sx.el,()=>{const h=.005;for(let k=0;k<60;k++){const [x,y]=z,r2=x*x+y*y,g=mu+r2-r2*r2;let nx=x+h*(g*x-w*y)+1e-3*Math.sqrt(h)*rn.g(),ny=y+h*(g*y+w*x)+1e-3*Math.sqrt(h)*rn.g();z=[nx,ny];mu+=h*eps*(a-b*r2);
+  if(k%6===0){hx.push(nx);hm.push(mu);path.push([mu,Math.sqrt(nx*nx+ny*ny)])}const big=r2>.2;if(big&&!inS){nseiz++;inS=true}if(r2<.01)inS=false}
+ while(hx.length>1200){hx.shift();hm.shift()}while(path.length>3000)path.shift();
+ const g=sx.ctx;g.clearRect(0,0,sx.w,sx.h);const A=M.axes(sx,[0,1200,-1.2,1.2],{xl:'time',yl:'Re z, μ',xt:[]});A.draw();M.line(g,hx.map((v,i)=>[A.X(i),A.Y(v)]),M.C.cy,1.2);M.line(g,hm.map((v,i)=>[A.X(i),A.Y(v*3)]),M.C.au,2.2);
+ const q=sb.ctx;q.clearRect(0,0,sb.w,sb.h);const B=M.axes(sb,[-.4,.3,0,1.15],{xl:'μ',yl:'|z|'});B.draw();
+ q.lineWidth=3;M.line(q,[[B.X(-.4),B.Y(0)],[B.X(0),B.Y(0)]],M.C.cy,3);q.setLineDash([6,5]);M.line(q,[[B.X(0),B.Y(0)],[B.X(.3),B.Y(0)]],M.C.cy,2);
+ const up=[],lo=[];for(let m=-.25;m<=.3;m+=.002){const s=Math.sqrt(Math.max(0,1+4*m));up.push([B.X(m),B.Y(Math.sqrt((1+s)/2))]);if(m<=0)lo.push([B.X(m),B.Y(Math.sqrt(Math.max(0,(1-s)/2)))])}
+ M.line(q,lo,M.C.cy,2);q.setLineDash([]);M.line(q,up,M.C.cy,3);M.line(q,path.map(([m,r])=>[B.X(m),B.Y(r)]),M.a('pk',.7),1.2);M.dot(q,B.X(mu),B.Y(Math.hypot(...z)),5,M.C.au);
+ q.fillStyle=M.C.ink;q.font='12px Inter';q.fillText('onset',B.X(0)+4,B.Y(.08));q.fillText('offset',B.X(-.25)-8,B.Y(.82));
+ $('#sread').textContent=`${Math.hypot(...z)>.4?'Seizure':'Rest'} · μ = ${mu.toFixed(3)} · seizures so far: ${nseiz}`});
+
+/* ---------- critical slowing down ---------- */
+const wx=M.canvas($('#wx'),w=>Math.min(220,w*.45)),wv=M.canvas($('#wv'),w=>Math.min(220,w*.45));let W=null;
+const drawW=()=>{const g=wx.ctx;g.clearRect(0,0,wx.w,wx.h);const A=M.axes(wx,[0,300,-.5,1.2],{xl:'time',yl:'x'});A.draw();if(!W)return;M.line(g,Array.from(W.x).filter((_,i)=>i%5===0).map((v,i)=>[A.X(i*.05),A.Y(v)]),M.C.cy,1);
+ g.setLineDash([4,3]);M.line(g,[[A.X(W.tip),A.Y(-.5)],[A.X(W.tip),A.Y(1.2)]],M.C.pk,1.2);g.setLineDash([]);
+ const q=wv.ctx;q.clearRect(0,0,wv.w,wv.h);const B=M.axes(wv,[0,300,0,1],{xl:'time',yl:'indicator'});B.draw();M.line(q,W.ac.map(([t,v])=>[B.X(t),B.Y(Math.max(0,v))]),M.C.pk,2.4);M.line(q,W.va.map(([t,v])=>[B.X(t),B.Y(Math.min(1,v/W.vmax))]),M.C.au,2.4);
+ q.setLineDash([4,3]);M.line(q,[[B.X(W.tip),B.Y(0)],[B.X(W.tip),B.Y(1)]],M.C.pk,1.2);q.setLineDash([])};
+for(const c of [wx,wv])new ResizeObserver(()=>{c.fit();drawW()}).observe(c.el);
+$('#wrun').addEventListener('click',()=>{const r=M.rng(Date.now()%9973+1),h=.01,n=30000,x=new Float64Array(n);let v=0,tip=300;
+ for(let i=1;i<n;i++){const t=i*h,lam=-2+2*t/280;if(tip<300){x[i]=1.2;continue}v+=h*(lam*v+v*v)+.1*Math.sqrt(h)*r.g();if(v>1)tip=t;x[i]=Math.min(1.2,v)}
+ const win=3000,lag=10,ac=[],va=[];for(let e=win;e<n;e+=100){if(e*h>tip)break;let m=0;for(let i=e-win;i<e;i++)m+=x[i];m/=win;let s2=0,c=0;for(let i=e-win;i<e;i++){s2+=(x[i]-m)**2;if(i+lag<e)c+=(x[i]-m)*(x[i+lag]-m)}ac.push([e*h,c/s2]);va.push([e*h,s2/win])}
+ W={x,ac,va,tip,vmax:Math.max(...va.map(v=>v[1]))};drawW();
+ $('#wread').textContent=`Autocorrelation rose from ${ac[0][1].toFixed(2)} to ${ac[ac.length-1][1].toFixed(2)} and variance ×${(va[va.length-1][1]/va[0][1]).toFixed(1)} before the jump at t ≈ ${tip.toFixed(0)}`});
+$('#wrun').click();
+}
+</script>
+</body>
+</html>

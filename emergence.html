@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Emergence: when many become one</title>
+<meta name="claude:search" content="Interactive chapter on emergence of collective behaviour: order parameters, mean-field theory, the Kuramoto model of synchronisation with a live simulation and its exact solution, and neuronal avalanches at criticality with a branching-process simulator and log-log size distribution.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 30 30%22%3E%3Crect width=%2230%22 height=%2230%22 rx=%227%22 fill=%22%230b1220%22/%3E%3Ccircle cx=%229%22 cy=%2211%22 r=%223%22 fill=%22%23ffc857%22/%3E%3Ccircle cx=%2220%22 cy=%229%22 r=%222.6%22 fill=%22%234fd1e8%22/%3E%3Ccircle cx=%2221%22 cy=%2220%22 r=%223%22 fill=%22%23ff7a9c%22/%3E%3Ccircle cx=%2210%22 cy=%2220%22 r=%222.4%22 fill=%22%234fd1e8%22/%3E%3C/svg%3E">
+<script src="js/palette.js"></script>
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+</head>
+<body>
+<section class="chero"><div class="wrap">
+  <p class="scale">Concepts that run through every scale</p>
+  <h1>Emergence: when many become one</h1>
+  <p class="lead">An emergent property belongs to the collective, not to any part. A single oscillator has no synchrony; a single neuron has no avalanche. Physics gives these collective properties a precise form: an order parameter that is zero in the disordered state and grows when the collective organises.</p>
+  <nav class="toc" aria-label="On this page"><a href="#ideas">Five ideas</a><a href="#kuramoto">Synchronisation</a><a href="#avalanches">Avalanches and criticality</a></nav>
+</div></section>
+
+<style>
+.ideas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:28px;margin-top:30px}@media(max-width:1000px){.ideas{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.ideas{grid-template-columns:minmax(0,1fr)}}
+.ideas .card{background:none;border:0;border-top:1px solid var(--ink);border-radius:0;padding:16px 0 0;font-size:16px}
+.ideas .card b{display:block;font:500 20px var(--head);color:var(--ink);margin-bottom:6px}
+</style>
+<section class="band" id="ideas"><div class="wrap">
+  <h2 class="reveal">Five ideas that make emergence calculable</h2>
+  <div class="ideas">
+    <div class="card reveal"><b>Order parameter</b>A macroscopic quantity that measures collective organisation, such as the mean phase coherence \(r\) of oscillators or the mean firing rate of a population.</div>
+    <div class="card reveal"><b>Mean field</b>Each unit feels the average of all others. For many weakly coupled units, fluctuations average out and the collective obeys a low-dimensional equation.</div>
+    <div class="card reveal"><b>Symmetry breaking</b>Below a threshold every phase is equally likely; above it the population picks one common phase. The equations are symmetric, the solution is not.</div>
+    <div class="card reveal"><b>Bifurcation and criticality</b>Order appears at a critical coupling. Near it, responses are slow and large, and statistics follow power laws.</div>
+    <div class="card reveal"><b>Universality</b>Close to a transition, microscopic details stop mattering: very different systems share the same normal form and the same exponents.</div>
+  </div>
+</div></section>
+
+<style>
+#kgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:900px){#kgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band alt" id="kuramoto"><div class="wrap">
+  <p class="kick reveal"><b>1</b>Synchronisation</p>
+  <h2 class="reveal">The Kuramoto model: how a crowd of oscillators locks in step</h2>
+  <div class="grid2">
+    <div class="reveal">
+      <p>Each oscillator \(i\) has its own natural frequency \(\omega_i\), drawn from a distribution \(g(\omega)\), and is pulled towards the phases of all the others with strength \(K\):</p>
+      <div class="eq">$$\begin{aligned}\dot\theta_i&=\omega_i+\frac{K}{N}\sum_{j=1}^{N}\sin(\theta_j-\theta_i)\\ r\,e^{i\psi}&=\frac1N\sum_{j}e^{i\theta_j}\end{aligned}$$</div>
+      <p>The complex order parameter \(r e^{i\psi}\) is the centre of mass of the phases on the unit circle. With it the model decouples exactly: \(\dot\theta_i=\omega_i+Kr\sin(\psi-\theta_i)\). Each oscillator only feels the mean field, which it helps to create. This feedback loop is the mechanism of emergence.</p>
+      <p>Below the critical coupling \(K_c\) the phases stay scattered and \(r\approx 0\) (up to \(1/\sqrt N\) noise). Above it, a cluster of oscillators with frequencies near the centre locks, and \(r\) grows continuously: a second-order phase transition.</p>
+      <div class="eq">$$K_c=\frac{2}{\pi g(0)},\qquad r_\infty=\sqrt{1-\frac{K_c}{K}}$$</div><p class="small">The second formula is exact for a Lorentzian \(g\) of width \(\gamma\), for which \(K_c=2\gamma\).</p>
+    </div>
+    <div class="reveal">
+      <div id="kgrid">
+        <div class="stage"><canvas id="kc" aria-label="Oscillators as dots on a circle with the order parameter arrow"></canvas></div>
+        <div class="stage"><canvas id="kr" aria-label="Order parameter r over time"></canvas></div>
+      </div>
+      <div class="stage" style="margin-top:16px"><canvas id="kb" aria-label="Steady-state order parameter versus coupling: theory curve and simulated points"></canvas></div>
+      <div class="ctl">
+        <label for="kK"><span>Coupling K</span><input type="range" id="kK" min="0" max="4" step="0.05" value="1.4"><output for="kK"></output></label>
+        <label for="kg"><span>Frequency spread γ</span><input type="range" id="kg" min="0.1" max="1" step="0.05" value="0.5"><output for="kg"></output></label>
+        <label for="kN"><span>Oscillators N</span><input type="range" id="kN" min="20" max="1000" step="20" value="400"><output for="kN"></output></label>
+        <button type="button" id="ksweep">Sweep K and measure r</button>
+      </div>
+      <p class="readout" id="kread"></p>
+    </div>
+  </div>
+  <details class="deep reveal"><summary>Go deeper: the self-consistency argument and the exact Ott–Antonsen reduction</summary><div>
+    <p><b>Locked and drifting oscillators.</b> In a stationary state, set \(\psi=0\) by rotating frame (assume \(g\) symmetric about 0). Oscillators with \(|\omega|\le Kr\) settle where \(\dot\theta=0\): \(\sin\theta=\omega/(Kr)\). Those with \(|\omega|>Kr\) drift around the circle with a stationary density inversely proportional to their speed, \(\rho(\theta|\omega)\propto 1/|\omega-Kr\sin\theta|\). By symmetry \(\rho(\theta+\pi|-\omega)=\rho(\theta|\omega)\), so drifting oscillators contribute nothing to \(r\).</p>
+    <p><b>Self-consistency.</b> Only the locked ones remain: \(r=\int_{-Kr}^{Kr}\cos\theta(\omega)\,g(\omega)\,d\omega\). Substituting \(\omega=Kr\sin\theta\):</p>
+    <div class="eq">$$r=Kr\int_{-\pi/2}^{\pi/2}\cos^2\theta\;g(Kr\sin\theta)\,d\theta .$$</div>
+    <p>Besides \(r=0\), a branch with \(r>0\) exists when \(1=K\int\cos^2\theta\,g(Kr\sin\theta)\,d\theta\). Letting \(r\to0^+\) gives \(1=K g(0)\pi/2\), that is \(K_c=2/(\pi g(0))\). Expanding \(g\) to second order shows \(r\propto\sqrt{K-K_c}\) when \(g''(0)<0\): the bifurcation is a supercritical pitchfork in \(r\).</p>
+    <p><b>Ott–Antonsen ansatz (2008).</b> In the limit \(N\to\infty\) write the density as a Fourier series in \(\theta\) whose coefficients are powers of a single function, \(f_n(\omega,t)=\alpha(\omega,t)^n\). This invariant manifold attracts the dynamics. For a Lorentzian \(g(\omega)=\frac{\gamma/\pi}{\omega^2+\gamma^2}\), contour integration closes the hierarchy and the whole infinite population collapses to one complex equation:</p>
+    <div class="eq">$$\dot z=-\gamma z+\frac K2\left(z-\bar z z^2\right)\ \Longrightarrow\ \dot r=-\gamma r+\frac K2\,r\,(1-r^2)$$</div>
+    <p>Its fixed points are \(r=0\) and \(r=\sqrt{1-2\gamma/K}\), stable for \(K>K_c=2\gamma\). The <i class="k au" aria-hidden="true"></i> curve in the lower panel is this exact result; the dots are finite-\(N\) simulations. The same technique gives the exact firing-rate equations for spiking networks used in the <a href="circuits.html#meanfield">circuits chapter</a> (Montbrió, Pazó and Roxin, 2015).</p>
+    <p class="small">Numerics: phases integrated with the fourth-order Runge–Kutta method (RK4), step 0.05; steady \(r\) is averaged over the last 40% of a run of 60 time units. Frequencies are Lorentzian quantiles, \(\omega_i=\gamma\tan(\pi(i-\tfrac12)/N-\pi/2)\), so the sample has no random scatter.</p>
+  </div></details>
+</div></section>
+
+<section class="band" id="avalanches"><div class="wrap">
+  <p class="kick reveal"><b>2</b>Criticality</p>
+  <h2 class="reveal">Neuronal avalanches: a network poised at the edge</h2>
+  <div class="grid2">
+    <div class="reveal">
+      <p>In slices of cortex, activity comes in bursts, avalanches, whose sizes follow a power law \(P(s)\propto s^{-3/2}\) (Beggs and Plenz, 2003). The simplest model that explains it is a branching process: each active neuron activates on average \(\sigma\) others in the next time step.</p>
+      <ul>
+        <li>\(\sigma<1\) (subcritical): activity dies quickly; avalanches are small.</li>
+        <li>\(\sigma>1\) (supercritical): activity explodes and saturates the network.</li>
+        <li>\(\sigma=1\) (critical): avalanches of every size, with no typical scale.</li>
+      </ul>
+      <p>Networks at criticality maximise the range of inputs they can distinguish and how far information travels. Whether real brains sit exactly at, or slightly below, this point is still debated.</p>
+      <div class="ctl">
+        <label for="bs"><span>Branching ratio σ</span><input type="range" id="bs" min="0.7" max="1.1" step="0.01" value="1"><output for="bs"></output></label>
+        <button type="button" id="brun" class="go">Run 20,000 avalanches</button>
+      </div>
+      <p class="readout" id="bread"></p>
+    </div>
+    <div class="reveal">
+      <div class="stage"><canvas id="bh" aria-label="Log-log histogram of avalanche sizes with a reference slope of minus three halves"></canvas></div>
+      <p class="small">Each avalanche starts from one active unit. Every active unit has two chances to activate a unit in the next step, each with probability \(\sigma/2\), and an avalanche is stopped at 10⁴ units (a finite network). Logarithmic bins; the dashed line has slope −3/2.</p>
+    </div>
+  </div>
+  <details class="deep reveal"><summary>Go deeper: why the exponent is exactly −3/2</summary><div>
+    <p>Let \(q(x)=\sum_k p_k x^k\) be the generating function of the offspring number and \(G(x)=\sum_s P(s)x^s\) that of the total avalanche size. The avalanche is one unit plus independent sub-avalanches started by each offspring, so</p>
+    <div class="eq">$$G(x)=x\,q\big(G(x)\big).$$</div>
+    <p>For our binary rule \(q(x)=(1-\tfrac\sigma2+\tfrac\sigma2 x)^2\). At criticality \(q'(1)=\sigma=1\), and expanding near \(x=1\) gives \(1-G(x)\simeq\sqrt{2(1-x)/q''(1)}\). A square-root singularity in the generating function corresponds, by a Tauberian argument, to coefficients \(P(s)\sim s^{-3/2}\). Away from \(\sigma=1\) the singularity moves off \(x=1\) and an exponential cut-off appears at \(s^*\sim(1-\sigma)^{-2}\). The exponent is universal: any offspring distribution with finite variance gives the same −3/2 (mean-field directed percolation).</p>
+  </div></details>
+</div></section>
+
+<script src="vendor/katex/katex.min.js"></script>
+<script src="vendor/katex/auto-render.min.js"></script>
+<script src="js/core.js"></script>
+<script>
+{
+/* ---------- Kuramoto ---------- */
+let K=1.4,ga=.5,N=400,th=[],w=[],rs=[];const sweep=[];
+const init=()=>{const r=M.rng(11);w=Array.from({length:N},(_,i)=>ga*Math.tan(Math.PI*(i+.5)/N-Math.PI/2));th=w.map(()=>r()*6.283);rs=[]};
+const order=a=>{let x=0,y=0;for(const t of a){x+=Math.cos(t);y+=Math.sin(t)}return [Math.hypot(x,y)/a.length,Math.atan2(y,x)]};
+const step=(a,om,Kk,h)=>{const f=y=>{const [r,ps]=order(y);return y.map((t,i)=>om[i]+Kk*r*Math.sin(ps-t))};return M.rk4(f,a,0,h)};
+const cc=M.canvas(document.getElementById('kc'),w=>Math.min(w,320)),cr=M.canvas(document.getElementById('kr'),w=>Math.min(w,320)),cb=M.canvas(document.getElementById('kb'),w=>Math.min(300,w*.5));
+for(const c of [cc,cr,cb])new ResizeObserver(()=>{c.fit();drawB()}).observe(c.el);
+const drawB=()=>{const g=cb.ctx;g.clearRect(0,0,cb.w,cb.h);const A=M.axes(cb,[0,4,0,1],{xl:'coupling K',yl:'steady r'});A.draw();
+ const kc=2*ga;M.line(g,Array.from({length:201},(_,i)=>{const k=i/50;return [A.X(k),A.Y(k>kc?Math.sqrt(1-kc/k):0)]}),M.C.au,2.5);
+ g.setLineDash([4,4]);M.line(g,[[A.X(kc),A.Y(0)],[A.X(kc),A.Y(1)]],M.C.mute,1);g.setLineDash([]);g.fillStyle=M.C.mute;g.font='12px Inter';g.fillText('Kc = 2γ',A.X(kc)+5,A.Y(.92));
+ for(const [k,r] of sweep)M.dot(g,A.X(k),A.Y(r),4,M.C.cy);M.dot(g,A.X(K),A.Y(rs.length?rs[rs.length-1]:0),6,M.C.pk)};
+M.slider('kK',v=>{K=v;drawB()},v=>v.toFixed(2));
+M.slider('kg',v=>{ga=v;sweep.length=0;init();drawB()},v=>v.toFixed(2));
+M.slider('kN',v=>{N=v;init()});
+M.loop(cc.el,dt=>{for(let k=0;k<2;k++)th=step(th,w,K,.05);const [r,ps]=order(th);rs.push(r);if(rs.length>400)rs.shift();
+ const g=cc.ctx,cx=cc.w/2,cy=cc.h/2,R=Math.min(cc.w,cc.h)*.4;g.clearRect(0,0,cc.w,cc.h);g.strokeStyle=M.C.grid;g.lineWidth=2;g.beginPath();g.arc(cx,cy,R,0,7);g.stroke();
+ for(let i=0;i<N;i++){const lock=Math.abs(w[i])<=K*r;M.dot(g,cx+R*Math.cos(th[i]),cy-R*Math.sin(th[i]),N>500?2:3,lock?M.C.au:M.C.cy)}
+ g.strokeStyle=M.C.pk;g.lineWidth=4;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+R*r*Math.cos(ps),cy-R*r*Math.sin(ps));g.stroke();
+ M.dot(g,12,cc.h-12,4,M.C.au);g.fillStyle=M.C.mute;g.font='12px Inter';g.fillText('locked (|ω| ≤ Kr)',22,cc.h-8);
+ const h=cr.ctx;h.clearRect(0,0,cr.w,cr.h);const A=M.axes(cr,[0,400,0,1],{xl:'time',yl:'r(t)',xt:[]});A.draw();M.line(h,rs.map((v,i)=>[A.X(i),A.Y(v)]),M.C.pk,2);
+ const kc=2*ga,th0=K>kc?Math.sqrt(1-kc/K):0;h.setLineDash([5,4]);M.line(h,[[A.X(0),A.Y(th0)],[A.X(400),A.Y(th0)]],M.C.au,1.5);h.setLineDash([]);
+ document.getElementById('kread').textContent=`r = ${r.toFixed(2)} · theory ${th0.toFixed(2)} · ${K>kc?'above':'below'} Kc = ${kc.toFixed(2)}`;
+ if(rs.length%20===0)drawB()});
+document.getElementById('ksweep').addEventListener('click',async e=>{e.target.disabled=true;sweep.length=0;const r=M.rng(5);const n=300,om=Array.from({length:n},(_,i)=>ga*Math.tan(Math.PI*(i+.5)/n-Math.PI/2));
+ for(let k=0.1;k<=4.001;k+=0.2){let a=om.map(()=>r()*6.283),acc=0,c=0;for(let s=0;s<1200;s++){a=step(a,om,k,.05);if(s>720){acc+=order(a)[0];c++}}sweep.push([k,acc/c]);drawB();await new Promise(r=>setTimeout(r,0))}e.target.disabled=false});
+init();drawB();
+
+/* ---------- avalanches ---------- */
+let sg=1;const ch=M.canvas(document.getElementById('bh'),w=>Math.min(380,w*.75));let H=null;
+const drawH=()=>{const g=ch.ctx;g.clearRect(0,0,ch.w,ch.h);const A=M.axes(ch,[0,4,-7,0],{xl:'log₁₀ avalanche size s',yl:'log₁₀ P(s)'});A.draw();
+ if(H)for(const [x,y] of H)if(isFinite(y)){g.fillStyle=M.C.cy;g.fillRect(A.X(x)-4,A.Y(y)-4,8,8)}
+ g.setLineDash([6,5]);M.line(g,[[A.X(0),A.Y(-.5)],[A.X(4),A.Y(-6.5)]],M.C.au,2);g.setLineDash([])};
+new ResizeObserver(()=>{ch.fit();drawH()}).observe(ch.el);
+M.slider('bs',v=>{sg=v},v=>v.toFixed(2));
+document.getElementById('brun').addEventListener('click',()=>{const r=M.rng(17);const S=[];let big=0;
+ for(let a=0;a<20000;a++){let act=1,s=1;while(act>0&&s<1e4){let n=0;for(let i=0;i<act;i++){if(r()<sg/2)n++;if(r()<sg/2)n++}act=n;s+=n}if(s>=1e4)big++;S.push(s)}
+ const bins=[];for(let e=0;e<4;e+=0.25){const lo=Math.pow(10,e),hi=Math.pow(10,e+.25);const c=S.filter(s=>s>=lo&&s<hi).length;bins.push([e+.125,Math.log10(c/S.length/(hi-lo))])}
+ H=bins;drawH();const mean=S.reduce((a,b)=>a+b)/S.length;document.getElementById('bread').textContent=`σ = ${sg.toFixed(2)} · mean size ${mean.toFixed(1)} · runaway avalanches ${(100*big/S.length).toFixed(1)}%`});
+document.getElementById('brun').click();
+}
+</script>
+</body>
+</html>

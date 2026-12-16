@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Chemical whispers: reaction and diffusion</title>
+<meta name="claude:search" content="Interactive chapter on chemical signalling before neurons: peptide diffusion in a disk-shaped animal with a threshold, why diffusion is too slow for large bodies, Gray–Scott reaction–diffusion patterns you can paint, and the Turing instability with a live dispersion relation.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 30 30%22%3E%3Crect width=%2230%22 height=%2230%22 rx=%227%22 fill=%22%230b1220%22/%3E%3Ccircle cx=%229%22 cy=%2211%22 r=%223%22 fill=%22%23ffc857%22/%3E%3Ccircle cx=%2220%22 cy=%229%22 r=%222.6%22 fill=%22%234fd1e8%22/%3E%3Ccircle cx=%2221%22 cy=%2220%22 r=%223%22 fill=%22%23ff7a9c%22/%3E%3Ccircle cx=%2210%22 cy=%2220%22 r=%222.4%22 fill=%22%234fd1e8%22/%3E%3C/svg%3E">
+<script src="js/palette.js"></script>
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+</head>
+<body>
+<section class="chero"><div class="wrap">
+  <p class="scale">Rung 1 · Placozoa · 0 neurons · millimetres, seconds to hours</p>
+  <h1>Chemical whispers: coordination before neurons</h1>
+  <p class="lead">The flat marine animal <i>Trichoplax adhaerens</i> has no neurons and no synapses, yet it feeds, turns and stops. Gland cells release peptides into the surrounding water, and distinct peptides trigger distinct behaviours (Senatore et al., 2017; Varoqueaux et al., 2018). The physics of that broadcast is diffusion with decay, and its limits explain why nervous systems were worth inventing.</p>
+  <nav class="toc" aria-label="On this page"><a href="#broadcast">The broadcast</a><a href="#speed">Why diffusion is slow</a><a href="#turing">Turing patterns</a></nav>
+</div></section>
+
+<section class="band" id="broadcast"><div class="wrap">
+  <p class="kick reveal"><b>1</b>Volume signalling</p>
+  <h2 class="reveal">Release, spread, decay, and a threshold</h2>
+  <div class="grid2">
+    <div class="reveal">
+      <p>Model the animal as a disk. Secretory cells release a peptide at rate \(s(\mathbf r,t)\); it diffuses with coefficient \(D\) and is degraded or washed away at rate \(k\):</p>
+      <div class="eq">$$\partial_t c=D\nabla^2c-k\,c+s(\mathbf r,t)$$</div>
+      <p>A cell changes behaviour, for instance its cilia stop beating, where \(c\) exceeds a threshold \(c^*\). The behaviour is then a geometric object: the region inside the contour \(c=c^*\), which grows and shrinks as peptide is released and cleared.</p>
+      <p>Two numbers set everything: the decay length \(\lambda=\sqrt{D/k}\), how far a signal reaches before it fades, and the diffusion time \(L^2/D\) across a body of size \(L\).</p>
+      <div class="ctl">
+        <label for="pD"><span>Diffusion D</span><input type="range" id="pD" min="0.2" max="3" step="0.1" value="1"><output for="pD"></output></label>
+        <label for="pk"><span>Decay k</span><input type="range" id="pk" min="0.002" max="0.05" step="0.002" value="0.012"><output for="pk"></output></label>
+        <label for="pt"><span>Threshold c*</span><input type="range" id="pt" min="0.05" max="0.6" step="0.01" value="0.2"><output for="pt"></output></label>
+      </div>
+      <p class="readout" id="pread"></p>
+    </div>
+    <div class="reveal">
+      <div class="stage"><canvas id="pc" aria-label="Disk-shaped animal: peptide concentration as colour, with a threshold contour; tap to release peptide"></canvas></div>
+      <p class="small">Tap or click inside the animal to make a secretory cell release a pulse of peptide. Colour is concentration; the <i class="k au" aria-hidden="true"></i> contour is \(c=c^*\), where ciliary beating would stop. Explicit finite differences on a 120 × 120 grid, no-flux boundary at the rim (an idealisation: the real animal sits in open seawater).</p>
+    </div>
+  </div>
+  <details class="deep reveal"><summary>Go deeper: the Green's function and the decay length</summary><div>
+    <p>For an instantaneous point release of \(Q\) molecules in two dimensions, the solution of \(\partial_tc=D\nabla^2c-kc\) is the heat kernel multiplied by an exponential decay:</p>
+    <div class="eq">$$c(\mathbf r,t)=\frac{Q}{4\pi Dt}\exp\!\Big(-\frac{r^2}{4Dt}-kt\Big).$$</div>
+    <p>For a constant source of strength \(q\) the steady state solves \(D\nabla^2c-kc=-q\,\delta(\mathbf r)\), giving \(c(r)=\frac{q}{2\pi D}K_0(r/\lambda)\), with \(K_0\) the modified Bessel function and \(\lambda=\sqrt{D/k}\). Since \(K_0(x)\sim\sqrt{\pi/2x}\,e^{-x}\) for large \(x\), the signal is effectively local beyond a few \(\lambda\): the decay rate sets the size of a chemical "territory". This is how distinct peptides, released by spatially separated cell types, can drive distinct behaviours in different parts of one body.</p>
+  </div></details>
+</div></section>
+
+<style>
+.bars{display:grid;gap:10px;margin:18px 0;overflow:hidden}
+.bar{display:grid;grid-template-columns:11em minmax(0,1fr);gap:12px;align-items:center;font-size:15px}
+.bar i{display:block;height:26px;border-radius:0 6px 6px 0;background:var(--cy);position:relative}
+.bar i span{position:absolute;left:calc(100% + 8px);top:3px;white-space:nowrap;font-style:normal;font-weight:600;color:var(--ink)}
+.bar.au i{background:var(--au)}
+</style>
+<section class="band alt" id="speed"><div class="wrap">
+  <p class="kick reveal"><b>2</b>A physical reason for neurons</p>
+  <h2 class="reveal">Diffusion time grows with the square of distance</h2>
+  <div class="grid2">
+    <div class="reveal">
+      <p>A random walk covers a distance \(L\) in a time \(t\sim L^2/(2dD)\) in \(d\) dimensions. For a small peptide in water, \(D\approx100\ \mu\text{m}^2/\text{s}\) (order of magnitude). That is fast across a cell and fine across a millimetre-sized placozoan, but hopeless across a larger body.</p>
+      <p>An action potential travels at a constant speed, roughly 0.5 to 100 m/s depending on the axon, so its delay grows only linearly with \(L\). Above a body size of about a millimetre, wiring beats broadcasting, and a nervous system pays for itself.</p>
+    </div>
+    <div class="reveal">
+      <h3>Time to send a signal</h3>
+      <div class="bars" id="tbars"></div>
+      <p class="small">Logarithmic bar length. Diffusion: \(t=L^2/(4D)\) with \(D=100\ \mu\text{m}^2/\text{s}\). Axon: \(t=L/v\) with \(v=1\) m/s, a slow unmyelinated fibre. Order-of-magnitude estimates.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="turing"><div class="wrap">
+  <p class="kick reveal"><b>3</b>Self-organised patterns</p>
+  <h2 class="reveal">Turing patterns: how two diffusing chemicals draw spots and stripes</h2>
+  <div class="grid2">
+    <div class="reveal">
+      <p>Alan Turing (1952) showed that diffusion, which normally smooths everything out, can create structure when two reacting chemicals diffuse at different speeds. A slowly diffusing activator promotes itself locally while a fast-spreading inhibitor suppresses it at a distance: short-range activation, long-range inhibition. The same principle shapes lateral inhibition in neural circuits.</p>
+      <p>The panel runs the Gray–Scott model, with substrate \(u\) and autocatalyst \(v\):</p>
+      <div class="eq">$$\begin{aligned}\partial_tu&=D_u\nabla^2u-uv^2+F(1-u)\\ \partial_tv&=D_v\nabla^2v+uv^2-(F+\kappa)v\end{aligned}$$</div>
+      <div class="ctl" id="gsp"></div>
+      <div class="ctl">
+        <label for="gF"><span>Feed F</span><input type="range" id="gF" min="0.01" max="0.07" step="0.0005" value="0.0367"><output for="gF"></output></label>
+        <label for="gk"><span>Kill κ</span><input type="range" id="gk" min="0.04" max="0.07" step="0.0005" value="0.0649"><output for="gk"></output></label>
+        <button type="button" id="gclr">Reset</button>
+      </div>
+    </div>
+    <div class="reveal">
+      <div class="stage"><canvas id="gs" aria-label="Gray-Scott reaction-diffusion pattern; drag to paint the autocatalyst"></canvas></div>
+      <p class="small">Drag to paint autocatalyst. 160 × 160 grid, periodic boundary, \(D_u=1\), \(D_v=0.5\), 9-point Laplacian, Euler step \(\Delta t=1\), 12 steps per frame.</p>
+    </div>
+  </div>
+  <h3 class="reveal" style="margin-top:40px">When does a uniform state break into a pattern?</h3>
+  <div class="grid2">
+    <div class="reveal">
+      <p>Linearise around the uniform steady state \((u^*,v^*)\) with Jacobian \(J=\begin{pmatrix}f_u&f_v\\g_u&g_v\end{pmatrix}\), and look for perturbations \(\propto e^{\lambda t+i\mathbf q\cdot\mathbf r}\). Each wavenumber \(q\) has its own growth rate, the eigenvalues of \(J-q^2\,\mathrm{diag}(1,d)\), where \(d=D_v/D_u\).</p>
+      <p>The uniform state is stable without diffusion (\(\operatorname{tr}J<0\), \(\det J>0\)), yet a band of wavenumbers grows once</p>
+      <div class="eq">$$d\,f_u+g_v>2\sqrt{d\,\det J}.$$</div>
+      <p>This needs \(f_u>0\) (an activator) and \(d\) large enough (a fast inhibitor). The fastest-growing \(q\) sets the spacing of the spots. Here the Schnakenberg model, \(f=a-u+u^2v\), \(g=b-u^2v\), with \(a=0.1\), \(b=0.9\).</p>
+      <div class="ctl"><label for="td"><span>Diffusion ratio d</span><input type="range" id="td" min="1" max="40" step="0.5" value="20"><output for="td"></output></label></div>
+      <p class="readout" id="tread"></p>
+    </div>
+    <div class="reveal"><div class="stage"><canvas id="tdisp" aria-label="Dispersion relation: largest growth rate versus wavenumber"></canvas></div></div>
+  </div>
+</div></section>
+
+<script src="vendor/katex/katex.min.js"></script>
+<script src="vendor/katex/auto-render.min.js"></script>
+<script src="js/core.js"></script>
+<script>
+{
+/* ---------- disk diffusion ---------- */
+const n=120;let c=new Float32Array(n*n),c2=new Float32Array(n*n);const inside=new Uint8Array(n*n);
+for(let j=0;j<n;j++)for(let i=0;i<n;i++)inside[j*n+i]=Math.hypot(i-n/2+.5,j-n/2+.5)<n/2-2?1:0;
+let D=1,kd=.012,thr=.2;const cv=M.canvas(document.getElementById('pc'),w=>Math.min(w,520));new ResizeObserver(()=>cv.fit()).observe(cv.el);
+M.slider('pD',v=>D=v,v=>v.toFixed(1));M.slider('pk',v=>kd=v,v=>v.toFixed(3));M.slider('pt',v=>thr=v,v=>v.toFixed(2));
+const off=document.createElement('canvas');off.width=off.height=n;const og=off.getContext('2d');const img=og.createImageData(n,n);
+let P0,P1,P2;const pal=()=>{P0=M.rgb('stage');P1=M.rgb('cy');P2=M.rgb('au')};pal();addEventListener('palette',pal);
+const cmap=v=>{v=Math.min(1,v);return M.mix(P0,P1,v)};
+const pulse=(x,y)=>{for(let j=-4;j<=4;j++)for(let i=-4;i<=4;i++){const a=(y+j)*n+(x+i);if(inside[a]&&i*i+j*j<=16)c[a]+=9}};
+const r0=M.rng(4);for(let k=0;k<3;k++)pulse(30+Math.floor(r0()*60),30+Math.floor(r0()*60));
+cv.el.addEventListener('pointerdown',e=>{const r=cv.el.getBoundingClientRect(),s=Math.min(r.width,r.height),ox=(r.width-s)/2,oy=(r.height-s)/2;pulse(Math.floor((e.clientX-r.left-ox)/s*n),Math.floor((e.clientY-r.top-oy)/s*n))});
+let auto=0;
+M.loop(cv.el,dt=>{const h=Math.min(.2,.22/D);for(let s=0;s<Math.round(1.6/h);s++){for(let j=1;j<n-1;j++)for(let i=1;i<n-1;i++){const a=j*n+i;if(!inside[a]){c2[a]=0;continue}const v=c[a];
+  const l=(inside[a-1]?c[a-1]:v)+(inside[a+1]?c[a+1]:v)+(inside[a-n]?c[a-n]:v)+(inside[a+n]?c[a+n]:v)-4*v;c2[a]=v+h*(D*l-kd*v)}[c,c2]=[c2,c]}
+ auto+=dt;if(auto>3.5){auto=0;pulse(25+Math.floor(r0()*70),25+Math.floor(r0()*70))}
+ let area=0,tot=0;for(let a=0;a<n*n;a++){const k=4*a;if(!inside[a]){img.data[k+3]=0;continue}const [r,g,b]=cmap(Math.sqrt(c[a]/1.2));img.data[k]=r;img.data[k+1]=g;img.data[k+2]=b;img.data[k+3]=255;if(c[a]>thr){area++;img.data[k]=P2[0];img.data[k+1]=P2[1];img.data[k+2]=P2[2]}tot++}
+ og.putImageData(img,0,0);const g=cv.ctx;g.clearRect(0,0,cv.w,cv.h);const s=Math.min(cv.w,cv.h);g.imageSmoothingEnabled=true;g.drawImage(off,(cv.w-s)/2,(cv.h-s)/2,s,s);
+ g.strokeStyle=M.C.axis;g.lineWidth=2;g.beginPath();g.arc(cv.w/2,cv.h/2,s/2*(1-4/n),0,7);g.stroke();
+ document.getElementById('pread').textContent=`λ = √(D/k) ≈ ${Math.sqrt(D/kd).toFixed(1)} grid cells · above threshold: ${(100*area/tot).toFixed(1)}% of the body`});
+
+/* ---------- time bars ---------- */
+const Ls=[['Across a cell, 10 µm',10],['Placozoan, 1 mm',1e3],['Hydra, 1 cm',1e4],['Human brain, 15 cm',1.5e5]];
+const sg=v=>v>=100?Math.round(v).toLocaleString('en'):+v.toPrecision(2);const fmt=t=>t<1e-3?sg(t*1e6)+' µs':t<1?sg(t*1000)+' ms':t<120?sg(t)+' s':t<7200?sg(t/60)+' min':t<172800?sg(t/3600)+' h':t<3.15e7?sg(t/86400)+' days':sg(t/3.15e7)+' years';
+const lw=t=>Math.max(2,(Math.log10(t)+6)/14*62);
+document.getElementById('tbars').innerHTML=Ls.map(([l,L])=>{const td=L*L/400,ta=L*1e-6/1;return `<div class="bar"><b>${l}</b><div><i style="width:${lw(td)}%"><span>diffusion ${fmt(td)}</span></i></div></div><div class="bar au"><span></span><div><i style="width:${lw(ta)}%"><span>axon ${fmt(ta)}</span></i></div></div>`}).join('');
+
+/* ---------- Gray–Scott ---------- */
+const G=160;let U=new Float32Array(G*G).fill(1),V=new Float32Array(G*G),U2=new Float32Array(G*G),V2=new Float32Array(G*G);let F=.0367,kk=.0649;
+const seed=()=>{U.fill(1);V.fill(0);const r=M.rng(9);for(let s=0;s<14;s++){const x=Math.floor(r()*G),y=Math.floor(r()*G);for(let j=-5;j<=5;j++)for(let i=-5;i<=5;i++){const a=((y+j+G)%G)*G+(x+i+G)%G;U[a]=.5;V[a]=.25+.05*r()}}};seed();
+const PR=[['Mitosis',.0367,.0649],['Spots',.035,.065],['Maze',.029,.057],['Coral',.0545,.062],['Waves',.014,.045]];
+document.getElementById('gsp').innerHTML=PR.map((p,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===0}">${p[0]}</button>`).join('');
+const sF=M.slider('gF',v=>F=v,v=>v.toFixed(4)),sk=M.slider('gk',v=>kk=v,v=>v.toFixed(4));
+document.getElementById('gsp').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=PR[+b.dataset.i];sF.value=p[1];sk.value=p[2];sF.dispatchEvent(new Event('input'));sk.dispatchEvent(new Event('input'));for(const x of b.parentNode.children)x.setAttribute('aria-pressed',x===b);seed()});
+document.getElementById('gclr').addEventListener('click',seed);
+const gc=M.canvas(document.getElementById('gs'),w=>Math.min(w,520));new ResizeObserver(()=>gc.fit()).observe(gc.el);
+const go=document.createElement('canvas');go.width=go.height=G;const gg=go.getContext('2d');const gi=gg.createImageData(G,G);
+let painting=false;const paint=e=>{const r=gc.el.getBoundingClientRect(),s=Math.min(r.width,r.height),ox=(r.width-s)/2,oy=(r.height-s)/2;const x=Math.floor((e.clientX-r.left-ox)/s*G),y=Math.floor((e.clientY-r.top-oy)/s*G);for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++){const a=((y+j+G)%G)*G+(x+i+G)%G;V[a]=.5;U[a]=.3}};
+gc.el.addEventListener('pointerdown',e=>{painting=true;paint(e);gc.el.setPointerCapture(e.pointerId)});gc.el.addEventListener('pointermove',e=>{if(painting)paint(e)});gc.el.addEventListener('pointerup',()=>painting=false);
+gc.el.style.touchAction='none';
+M.loop(gc.el,()=>{for(let s=0;s<12;s++){for(let y=0;y<G;y++){const ym=((y-1+G)%G)*G,y0=y*G,yp=((y+1)%G)*G;for(let x=0;x<G;x++){const xm=(x-1+G)%G,xp=(x+1)%G,a=y0+x;
+  const lu=.2*(U[y0+xm]+U[y0+xp]+U[ym+x]+U[yp+x])+.05*(U[ym+xm]+U[ym+xp]+U[yp+xm]+U[yp+xp])-U[a];
+  const lv=.2*(V[y0+xm]+V[y0+xp]+V[ym+x]+V[yp+x])+.05*(V[ym+xm]+V[ym+xp]+V[yp+xm]+V[yp+xp])-V[a];
+  const uvv=U[a]*V[a]*V[a];U2[a]=U[a]+(lu-uvv+F*(1-U[a]));V2[a]=V[a]+(.5*lv+uvv-(F+kk)*V[a])}}[U,U2]=[U2,U];[V,V2]=[V2,V]}
+ const Q0=M.rgb('stage'),Q1=M.rgb('cy'),Q2=M.rgb('ink');for(let a=0;a<G*G;a++){const v=Math.min(1,V[a]*2.6),k=4*a,q=v<.7?M.mix(Q0,Q1,v/.7):M.mix(Q1,Q2,(v-.7)/.3*.6);gi.data[k]=q[0];gi.data[k+1]=q[1];gi.data[k+2]=q[2];gi.data[k+3]=255}
+ gg.putImageData(gi,0,0);const g=gc.ctx;const s=Math.min(gc.w,gc.h);g.clearRect(0,0,gc.w,gc.h);g.drawImage(go,(gc.w-s)/2,(gc.h-s)/2,s,s)});
+
+/* ---------- Turing dispersion (Schnakenberg) ---------- */
+const a=.1,b=.9,us=a+b,vs=b/(us*us),fu=-1+2*us*vs,fv=us*us,gu=-2*us*vs,gv=-us*us,det=fu*gv-fv*gu;
+const td=M.canvas(document.getElementById('tdisp'),w=>Math.min(340,w*.7));let dd=20;
+const lam=(q2)=>{const A=fu-q2,Dd=gv-dd*q2,tr=A+Dd,de=A*Dd-fv*gu,disc=tr*tr-4*de;return disc>=0?(tr+Math.sqrt(disc))/2:tr/2};
+const drawT=()=>{const g=td.ctx;g.clearRect(0,0,td.w,td.h);const A=M.axes(td,[0,2,-1,.4],{xl:'wavenumber q',yl:'max Re λ(q)'});A.draw();
+ M.line(g,[[A.X(0),A.Y(0)],[A.X(2),A.Y(0)]],M.C.axis,1.5);const pts=[];let best=[0,-9];for(let i=0;i<=400;i++){const q=i/200,l=lam(q*q);pts.push([A.X(q),A.Y(Math.max(-1,l))]);if(l>best[1])best=[q,l]}
+ M.line(g,pts,M.C.cy,3);if(best[1]>0){M.dot(g,A.X(best[0]),A.Y(best[1]),6,M.C.au)}
+ const crit=dd*fu+gv>2*Math.sqrt(dd*det);document.getElementById('tread').textContent=crit?`Turing unstable: fastest mode q ≈ ${best[0].toFixed(2)}, pattern wavelength 2π/q ≈ ${(2*Math.PI/best[0]).toFixed(1)}`:`Stable: d f_u + g_v = ${(dd*fu+gv).toFixed(2)} < 2√(d det J) = ${(2*Math.sqrt(dd*det)).toFixed(2)}`};
+new ResizeObserver(()=>{td.fit();drawT()}).observe(td.el);M.slider('td',v=>{dd=v;drawT()},v=>v.toFixed(1));
+}
+</script>
+</body>
+</html>

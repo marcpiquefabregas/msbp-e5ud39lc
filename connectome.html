@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>The worm connectome in 3D</title>
+<meta name="claude:search" content="Interactive 3D viewer of the complete nervous system of the nematode C. elegans: 302 neurons with real morphologies and the Cook 2019 wiring diagram. Click a neuron to see its partners, filter by class, stimulate neurons and watch activity spread through an excitable-network model, and compute small-world graph statistics.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 30 30%22%3E%3Crect width=%2230%22 height=%2230%22 rx=%227%22 fill=%22%230b1220%22/%3E%3Ccircle cx=%229%22 cy=%2211%22 r=%223%22 fill=%22%23ffc857%22/%3E%3Ccircle cx=%2220%22 cy=%229%22 r=%222.6%22 fill=%22%234fd1e8%22/%3E%3Ccircle cx=%2221%22 cy=%2220%22 r=%223%22 fill=%22%23ff7a9c%22/%3E%3Ccircle cx=%2210%22 cy=%2220%22 r=%222.4%22 fill=%22%234fd1e8%22/%3E%3C/svg%3E">
+<script src="js/palette.js"></script>
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<style>
+.viewer{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+@media(max-width:1000px){.viewer{grid-template-columns:minmax(0,1fr)}}
+#v3d{height:min(72vh,640px);min-height:380px;cursor:grab;touch-action:none}
+.panel{display:grid;gap:14px}
+.panel .card{padding:18px}
+.panel h3{font-size:20px;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:40px;padding:6px 12px;font-size:14px}
+#cls button[aria-pressed=true]{background:var(--card);color:var(--ink);border-color:var(--ink)}#cls button[aria-pressed=false]{opacity:.45}
+#info .nm{font:700 30px var(--head);color:var(--ink)}
+#info ul{margin:6px 0 0;padding-left:18px;font-size:15px}
+.raster{display:block;width:100%}
+input[type=search]{font:16px Inter;min-height:44px;width:100%;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+#vld{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:20px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.stats b{display:block;font:700 30px var(--head);color:var(--au)}
+@media(max-width:800px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<section class="chero"><div class="wrap">
+  <p class="scale">Rung 4 · <i>Caenorhabditis elegans</i> · 302 neurons · 1 mm</p>
+  <h1>A whole nervous system you can hold</h1>
+  <p class="lead">The hermaphrodite worm has exactly 302 neurons, and every chemical synapse and gap junction between them has been mapped by electron microscopy (White et al., 1986; Cook et al., 2019). Here is the real thing: each neuron with its reconstructed shape, wired by the real connectome, running a simple excitable model you can poke.</p>
+  <nav class="toc" aria-label="On this page"><a href="#explore">Explore in 3D</a><a href="#graph">Graph statistics</a><a href="#model">The model</a></nav>
+</div></section>
+
+<section class="band" id="explore"><div class="wrap">
+  <div class="viewer">
+    <div>
+      <div class="stage" id="v3d" aria-label="Interactive 3D model of the C. elegans nervous system; drag to rotate, scroll or pinch to zoom, tap a neuron to select it"><div id="vld">Loading morphologies and connectome…</div></div>
+      <p class="small">Drag to rotate, pinch or scroll to zoom, tap a neuron. Head on the left: most neurons crowd into the nerve ring and head ganglia; motor neurons line the ventral cord. <i class="k au" aria-hidden="true"></i> lines: outgoing chemical synapses; <i class="k cy" aria-hidden="true"></i>: incoming; <i class="k gr" aria-hidden="true"></i>: gap junctions.</p>
+      <div class="stage" style="margin-top:12px"><canvas id="rast" class="raster" aria-label="Raster plot of active neurons over time, grouped by class"></canvas></div>
+      <p class="small">Raster of the last 15 seconds, one row per neuron, grouped sensory (top), inter, motor, pharyngeal (bottom).</p>
+    </div>
+    <div class="panel">
+      <div class="card" id="info"><p class="small" style="margin:0">Tap a neuron, or search one by name.</p></div>
+      <div class="card"><h3>Find a neuron</h3><input type="search" id="q" list="names" placeholder="e.g. AVAL, ASEL, ALML" aria-label="Neuron name"><datalist id="names"></datalist></div>
+      <div class="card"><h3>Show classes</h3><div class="chips" id="cls"></div><div class="chips" style="margin-top:10px"><button type="button" id="neur" aria-pressed="true">Neurites</button><button type="button" id="rot" aria-pressed="true">Auto-rotate</button></div></div>
+      <div class="card"><h3>Activity</h3>
+        <div class="chips"><button type="button" id="stimSel" class="go">Stimulate selected</button><button type="button" id="stimTouch">Touch the nose</button><button type="button" id="stimTail">Touch the tail</button></div>
+        <div class="ctl"><label for="th"><span>Threshold θ</span><input type="range" id="th" min="1" max="12" step="1" value="4"><output for="th"></output></label>
+        <label for="sp"><span>Spontaneous</span><input type="range" id="sp" min="0" max="0.006" step="0.0005" value="0.0015"><output for="sp"></output></label></div>
+        <p class="readout" id="act"></p>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band alt" id="graph"><div class="wrap">
+  <p class="kick reveal">Network science</p>
+  <h2 class="reveal">A small world, with hubs</h2>
+  <p class="lead reveal">Treat neurons as nodes and any synaptic contact as an undirected edge. The worm's graph is far more clustered than a random graph of the same size and density, yet almost as short to cross: the small-world signature (Watts and Strogatz, 1998, used this very network as an example).</p>
+  <div class="stats reveal" id="stats"></div>
+  <div class="grid2" style="margin-top:28px">
+    <div class="reveal"><div class="stage"><canvas id="deg" aria-label="Degree distribution of the C. elegans connectome"></canvas></div><p class="small">Number of distinct synaptic partners per neuron (chemical in or out, or gap junction).</p></div>
+    <div class="reveal"><h3>Most connected neurons</h3><table><thead><tr><th>Neuron</th><th>Class</th><th>Partners</th></tr></thead><tbody id="hubs"></tbody></table><p class="small">The command interneurons for backward and forward locomotion (AVA, AVB) and their partners dominate, the worm's "rich club".</p></div>
+  </div>
+  <details class="deep reveal"><summary>Go deeper: clustering, path length and the small-world index</summary><div>
+    <p>For node \(i\) with degree \(k_i\) and \(e_i\) edges among its neighbours, the local clustering is \(C_i=2e_i/(k_i(k_i-1))\); \(C\) is its average. The characteristic path length \(L\) is the mean shortest-path distance over all connected pairs, found here by breadth-first search from every node. For an Erdős–Rényi graph with the same \(N\) and mean degree \(\langle k\rangle\), \(C_{\text{rand}}\approx\langle k\rangle/N\) and \(L_{\text{rand}}\approx\ln N/\ln\langle k\rangle\). The small-world index</p>
+    <div class="eq">$$\sigma=\frac{C/C_{\text{rand}}}{L/L_{\text{rand}}}$$</div>
+    <p>is well above 1 when a network is both locally clustered and globally short. Clustering supports local, specialised processing; short paths support fast integration. Both matter for dynamics: short paths let synchrony spread, clusters let it stay local.</p>
+  </div></details>
+</div></section>
+
+<section class="band" id="model"><div class="wrap">
+  <h2 class="reveal">The model behind the flashes</h2>
+  <div class="grid2">
+    <div class="reveal">
+      <p>Each neuron is a three-state excitable unit, the Greenberg–Hastings automaton: resting, firing, refractory for \(R\) steps. A resting neuron fires when its summed input from firing neighbours reaches a threshold \(\theta\):</p>
+      <div class="eq">$$s_i(t+1)=1\ \text{ if }\ s_i(t)=0\ \text{ and }\ \sum_{j}w_{ij}\,[s_j(t)=1]\ge\theta,$$</div>
+      <p>where \(w_{ij}\) counts synapses from \(j\) to \(i\) (gap junctions count both ways), negative when neuron \(j\) releases GABA (transmitter identities from Wang et al., 2024). It is the simplest model that has the three ingredients of an excitable medium, threshold, firing and refractoriness, and it reproduces wave-like propagation and avalanches on real connectomes (Haimovici et al., 2013, for the human brain).</p>
+    </div>
+    <div class="reveal">
+      <h3>What it leaves out</h3>
+      <p>This is a toy on real wiring, not a model of the worm. <i>C. elegans</i> neurons mostly signal with graded potentials rather than spikes; many glutamatergic synapses are inhibitory through glutamate-gated chloride channels; and neuropeptides act outside the synaptic wiring entirely. Measured signal propagation departs from anatomy partly for that reason (Randi et al., 2023). A complete map constrains the dynamics; it does not determine them.</p>
+      <p class="small">Data: neuron morphologies and soma positions from OpenWorm c302 (MIT licence); chemical and gap-junction counts from Cook et al. (2019), hermaphrodite, via the OpenWorm ConnectomeToolbox (MIT licence); neuron classes from WormAtlas; transmitter identity from the neurotransmitter atlas of Wang et al. (2024, <i>eLife</i>), also via the ConnectomeToolbox.</p>
+    </div>
+  </div>
+</div></section>
+
+<script src="vendor/katex/katex.min.js"></script>
+<script src="vendor/katex/auto-render.min.js"></script>
+<script src="js/core.js"></script>
+<script type="module">
+import {loadWorm,wormScene,makeGH,CLS} from './js/worm3d.js';
+const $=s=>document.querySelector(s);
+const host=$('#v3d');let d;
+try{d=await loadWorm()}catch(e){$('#vld').textContent='Could not load the data: '+e.message;throw e}
+$('#vld').remove();
+const meta=d.meta,cells=meta.cells,N=cells.length;let sel=-1;
+const shown=new Set(Object.keys(CLS));
+const S=wormScene(host,d,{controls:true,autoRotate:true,onPick:i=>select(i)});S.cam.position.set(-160,320,1080);
+const gh=makeGH(meta,{theta:4,R:6,p:.0015});
+/* adjacency summaries */
+const out=Array.from({length:N},()=>new Map()),inn=Array.from({length:N},()=>new Map()),gap=Array.from({length:N},()=>new Map());
+for(const [a,b,cs,gj] of meta.edges){if(cs){out[a].set(b,cs);inn[b].set(a,cs)}if(gj){gap[a].set(b,gj);gap[b].set(a,gj)}}
+const nm=i=>M.esc(cells[i].n);
+const select=i=>{sel=i;if(i<0){S.showEdges([]);$('#info').innerHTML='<p class="small" style="margin:0">Tap a neuron, or search one by name.</p>';return}
+  const c=cells[i],L=[];for(const j of out[i].keys())L.push([i,j,0]);for(const j of inn[i].keys())L.push([j,i,1]);for(const j of gap[i].keys())L.push([i,j,2]);S.showEdges(L);S.focus(i);
+  const top=(m,k=6)=>[...m].sort((a,b)=>b[1]-a[1]).slice(0,k).map(([j,w])=>`${nm(j)} (${w})`).join(', ')||'none';
+  $('#info').innerHTML=`<div class="nm">${nm(i)}</div><p style="margin:2px 0 8px"><span class="tag" style="color:var(--${CLS[c.c][0]})">${CLS[c.c][1]}</span> ${c.t?`<span class="tag" style="color:var(--mute)">${M.esc(c.t)}</span>`:''}</p><p class="small" style="margin:0 0 8px">${M.esc(c.d)}</p>
+  <ul><li><b>Sends to</b> ${out[i].size}: ${top(out[i])}</li><li><b>Receives from</b> ${inn[i].size}: ${top(inn[i])}</li><li><b>Gap junctions</b> ${gap[i].size}: ${top(gap[i])}</li></ul><p class="small" style="margin:8px 0 0">Numbers are synapse counts (Cook et al., 2019).</p>`};
+$('#names').innerHTML=cells.map(c=>`<option value="${M.esc(c.n)}">`).join('');
+$('#q').addEventListener('change',e=>{const i=cells.findIndex(c=>c.n.toLowerCase()===e.target.value.trim().toLowerCase());if(i>=0)select(i)});
+$('#cls').innerHTML=Object.entries(CLS).map(([k,[c,l]])=>`<button type="button" data-k="${k}" aria-pressed="true"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--${c});margin-right:6px"></i>${l}</button>`).join('');
+$('#cls').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;shown.has(k)?shown.delete(k):shown.add(k);b.setAttribute('aria-pressed',shown.has(k));S.setVisible(i=>shown.has(cells[i].c))});
+$('#neur').addEventListener('click',e=>{S.lines.visible=!S.lines.visible;e.target.setAttribute('aria-pressed',S.lines.visible)});
+$('#rot').addEventListener('click',e=>{S.ctl.autoRotate=!S.ctl.autoRotate;e.target.setAttribute('aria-pressed',S.ctl.autoRotate)});
+if(M.reduced){S.ctl.autoRotate=false;$('#rot').setAttribute('aria-pressed','false')}
+M.slider('th',v=>gh.theta=v);M.slider('sp',v=>gh.p=v,v=>v.toFixed(4));
+const idx=n=>cells.findIndex(c=>c.n===n);
+$('#stimSel').addEventListener('click',()=>{if(sel>=0)gh.kick(sel)});
+$('#stimTouch').addEventListener('click',()=>['ALML','ALMR','AVM','FLPL','FLPR'].map(idx).filter(i=>i>=0).forEach(i=>gh.kick(i)));
+$('#stimTail').addEventListener('click',()=>['PLML','PLMR','PVDL','PVDR'].map(idx).filter(i=>i>=0).forEach(i=>gh.kick(i)));
+/* raster */
+const order=Array.from({length:N},(_,i)=>i).sort((a,b)=>['sensory','inter','motor','pharyngeal'].indexOf(cells[a].c)-['sensory','inter','motor','pharyngeal'].indexOf(cells[b].c));
+const rank=new Int16Array(N);order.forEach((i,r)=>rank[i]=r);
+const rc=M.canvas($('#rast'),()=>160);new ResizeObserver(()=>rc.fit()).observe(rc.el);const hist=[];
+let acc=0,on=true,last=performance.now();new IntersectionObserver(es=>{on=es[0].isIntersecting}).observe(host);
+const colr=i=>M.C[CLS[cells[i].c][0]];
+const tick=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;
+  acc+=dt;while(acc>.1){gh.step();acc-=.1;const f=[];for(let i=0;i<N;i++)if(gh.s[i]===1)f.push(i);hist.push(f);if(hist.length>150)hist.shift();
+    const g=rc.ctx;g.fillStyle=M.C.stage;g.fillRect(0,0,rc.w,rc.h);const cw=rc.w/150;hist.forEach((f,k)=>{for(const i of f){g.fillStyle=colr(i);g.fillRect(k*cw,rank[i]/N*rc.h,Math.max(1.5,cw),Math.max(1.5,rc.h/N))}});
+    $('#act').textContent=`${f.length} neurons firing now`}
+  gh.decay(dt);if(on){S.setAct(gh.act);S.render()}requestAnimationFrame(tick)};requestAnimationFrame(tick);
+select(idx('AVAL'));S.cam.position.copy(S.ctl.target).add({x:-70,y:140,z:330});S.ctl.update();
+
+/* graph statistics */
+const nb=Array.from({length:N},()=>new Set());for(const [a,b] of meta.edges){if(a!==b){nb[a].add(b);nb[b].add(a)}}
+const deg=nb.map(s=>s.size),E=deg.reduce((a,b)=>a+b)/2,k=2*E/N;
+let C=0;for(let i=0;i<N;i++){const v=[...nb[i]];let e=0;for(let x=0;x<v.length;x++)for(let y=x+1;y<v.length;y++)if(nb[v[x]].has(v[y]))e++;C+=v.length>1?2*e/(v.length*(v.length-1)):0}C/=N;
+let Ls=0,P=0;for(let s=0;s<N;s++){const dist=new Int16Array(N).fill(-1);dist[s]=0;const q=[s];for(let h=0;h<q.length;h++){const u=q[h];for(const w of nb[u])if(dist[w]<0){dist[w]=dist[u]+1;q.push(w)}}for(let t=0;t<N;t++)if(t!==s&&dist[t]>0){Ls+=dist[t];P++}}const L=Ls/P;
+const Cr=k/N,Lr=Math.log(N)/Math.log(k),sig=(C/Cr)/(L/Lr);
+$('#stats').innerHTML=[['Neurons',N],['Connected pairs',E.toLocaleString('en')],['Clustering C',C.toFixed(2)+` <small class="small">random ${Cr.toFixed(2)}</small>`],['Path length L',L.toFixed(2)+` <small class="small">random ${Lr.toFixed(2)}</small>`]].map(([a,b])=>`<div><span class="small">${a}</span><b>${b}</b></div>`).join('')+`<div style="grid-column:1/-1"><span class="small">Small-world index σ</span><b>${sig.toFixed(1)}</b></div>`;
+$('#hubs').innerHTML=[...deg.keys()].sort((a,b)=>deg[b]-deg[a]).slice(0,8).map(i=>`<tr><td>${nm(i)}</td><td>${CLS[cells[i].c][1]}</td><td>${deg[i]}</td></tr>`).join('');
+const dc=M.canvas($('#deg'),w=>Math.min(300,w*.6));const drawD=()=>{const g=dc.ctx;g.clearRect(0,0,dc.w,dc.h);const mx=Math.max(...deg);const bins=new Array(Math.ceil(mx/5)+1).fill(0);deg.forEach(v=>bins[Math.floor(v/5)]++);const A=M.axes(dc,[0,mx+5,0,Math.max(...bins)*1.1],{xl:'partners',yl:'neurons'});A.draw();bins.forEach((b,i)=>{g.fillStyle=M.C.cy;g.fillRect(A.X(i*5)+1,A.Y(b),A.X(5)-A.X(0)-2,A.Y(0)-A.Y(b))})};
+new ResizeObserver(()=>{dc.fit();drawD()}).observe(dc.el);
+</script>
+</body>
+</html>
