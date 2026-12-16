@@ -14,6 +14,7 @@
 .viewer{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
 @media(max-width:1000px){.viewer{grid-template-columns:minmax(0,1fr)}}
 #v3d{height:min(72vh,640px);min-height:380px;cursor:grab;touch-action:none}
+@media(max-width:700px){#v3d{height:min(70svh,620px);min-height:420px}}
 .panel{display:grid;gap:14px}
 .panel .card{padding:18px}
 .panel h3{font-size:20px;margin-bottom:8px}
@@ -43,7 +44,7 @@ input[type=search]{font:16px Inter;min-height:44px;width:100%;padding:8px 12px;b
   <div class="viewer">
     <div>
       <div class="stage" id="v3d" aria-label="Interactive 3D model of the C. elegans nervous system; drag to rotate, scroll or pinch to zoom, tap a neuron to select it"><div id="vld">Loading morphologies and connectome…</div></div>
-      <p class="small">Drag to rotate, pinch or scroll to zoom, tap a neuron. Head on the left: most neurons crowd into the nerve ring and head ganglia; motor neurons line the ventral cord. <i class="k au" aria-hidden="true"></i> lines: outgoing chemical synapses; <i class="k cy" aria-hidden="true"></i>: incoming; <i class="k gr" aria-hidden="true"></i>: gap junctions.</p>
+      <p class="small">Drag to rotate, pinch or scroll to zoom, tap a neuron. Head on the <span id="hdir">left</span>: most neurons crowd into the nerve ring and head ganglia; motor neurons line the ventral cord. <i class="k au" aria-hidden="true"></i> lines: outgoing chemical synapses; <i class="k cy" aria-hidden="true"></i>: incoming; <i class="k gr" aria-hidden="true"></i>: gap junctions.</p>
       <div class="stage" style="margin-top:12px"><canvas id="rast" class="raster" aria-label="Raster plot of active neurons over time, grouped by class"></canvas></div>
       <p class="small">Raster of the last 15 seconds, one row per neuron, grouped sensory (top), inter, motor, pharyngeal (bottom).</p>
     </div>
@@ -104,7 +105,7 @@ try{d=await loadWorm()}catch(e){$('#vld').textContent='Could not load the data: 
 $('#vld').remove();
 const meta=d.meta,cells=meta.cells,N=cells.length;let sel=-1;
 const shown=new Set(Object.keys(CLS));
-const S=wormScene(host,d,{controls:true,autoRotate:true,onPick:i=>select(i)});S.cam.position.set(-160,320,1080);
+const S=wormScene(host,d,{controls:true,autoRotate:true,onPick:i=>select(i)});const hd=$('#hdir');if(!S.portrait)S.cam.position.set(-160,320,1080);hd.textContent=S.portrait?'top':'left';S.onOrient=p=>{if(!p)S.cam.position.set(-160,320,1080);hd.textContent=p?'top':'left'};
 const gh=makeGH(meta,{theta:4,R:6,p:.0015});
 /* adjacency summaries */
 const out=Array.from({length:N},()=>new Map()),inn=Array.from({length:N},()=>new Map()),gap=Array.from({length:N},()=>new Map());
@@ -138,7 +139,7 @@ const tick=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;
     const g=rc.ctx;g.fillStyle=M.C.stage;g.fillRect(0,0,rc.w,rc.h);const cw=rc.w/150;hist.forEach((f,k)=>{for(const i of f){g.fillStyle=colr(i);g.fillRect(k*cw,rank[i]/N*rc.h,Math.max(1.5,cw),Math.max(1.5,rc.h/N))}});
     $('#act').textContent=`${f.length} neurons firing now`}
   gh.decay(dt);if(on){S.setAct(gh.act);S.render()}requestAnimationFrame(tick)};requestAnimationFrame(tick);
-select(idx('AVAL'));S.cam.position.copy(S.ctl.target).add({x:-70,y:140,z:330});S.ctl.update();
+select(idx('AVAL'));S.cam.position.copy(S.ctl.target).add(S.portrait?{x:40,y:60,z:430}:{x:-70,y:140,z:330});S.ctl.update();
 
 /* graph statistics */
 const nb=Array.from({length:N},()=>new Set());for(const [a,b] of meta.edges){if(a!==b){nb[a].add(b);nb[b].add(a)}}

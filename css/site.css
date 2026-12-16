@@ -112,3 +112,22 @@ th{color:var(--mute);font-weight:600;font-size:14px}
 .next a:hover{border-color:var(--cy)}
 .next a.r{text-align:right}
 .k{display:inline-block;width:.75em;height:.75em;border-radius:2px;vertical-align:-.05em;margin:0 .15em}.k.cy{background:var(--cy)}.k.pk{background:var(--pk)}.k.au{background:var(--au)}.k.gr{background:var(--gr)}.k.vi{background:var(--vi)}.k.ink{background:var(--ink)}
+
+/* phones */
+#menu{align-items:center;gap:8px}
+@media(max-width:600px){
+ .top .wrap{gap:8px;padding-inline:16px}
+ .brand{font-size:15px;gap:8px;flex:1 1 auto;line-height:1.15}
+ .brand span{max-width:9.5em}
+ .pal>button{padding:8px 10px}
+ .pal>button>span:last-child,#menu span{display:none}
+ #menu{padding:8px 12px}
+ .pal{margin-left:0}
+ .top nav{max-height:calc(100svh - 60px);overflow-y:auto}
+ .top nav a{font-size:17px;padding:12px 4px;border-bottom:1px solid var(--line)}
+ .top nav a[aria-current=page]{box-shadow:none;color:var(--cy)}
+ .pal ul{position:fixed;left:12px;right:12px;top:66px;min-width:0}
+ .band{padding-block:48px}
+ .card{padding:18px}
+ .next a.r{text-align:left}
+}

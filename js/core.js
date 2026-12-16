@@ -18,7 +18,7 @@ const PK=Object.keys(window.PALETTES||{});
 const sw=k=>{const v=PALETTES[k].v;return `<span class="sw" aria-hidden="true">${[v.bg,v.cy,v.au,v.pk,v.ink].map(c=>`<i style="background:${c}"></i>`).join('')}</span>`};
 top.innerHTML=`<div class="wrap"><a class="brand" href="index.html">${LOGO}<span>Multi-Scale Brain Physics</span></a><nav id="nav" aria-label="Chapters">${PAGES.slice(1).map(([h,t])=>`<a href="${h}"${h===here?' aria-current="page"':''}>${t}</a>`).join('')}</nav>
 <div class="pal"><button type="button" id="palb" aria-haspopup="true" aria-expanded="false" aria-label="Colour palette"><span class="dots" aria-hidden="true"><i style="background:var(--cy)"></i><i style="background:var(--au)"></i><i style="background:var(--pk)"></i></span><span>Palette</span></button><ul role="menu" aria-label="Colour palette">${PK.map(k=>`<li><button type="button" role="menuitemradio" data-pal="${k}" aria-checked="${document.documentElement.dataset.palette===k}">${sw(k)}${PALETTES[k].label}</button></li>`).join('')}</ul></div>
-<button id="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button></div><div class="prog"></div>`;
+<button id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4.5h14M2 9h14M2 13.5h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Menu</span></button></div><div class="prog"></div>`;
 document.body.prepend(top);
 const nav=top.querySelector('nav'),mb=top.querySelector('#menu');
 mb.addEventListener('click',()=>{const o=nav.classList.toggle('open');mb.setAttribute('aria-expanded',o)});
@@ -37,7 +37,12 @@ const bar=top.querySelector('.prog');
 addEventListener('scroll',()=>{const h=document.documentElement;bar.style.width=(100*h.scrollTop/Math.max(1,h.scrollHeight-h.clientHeight))+'%'},{passive:true});
 const ro=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add('in');ro.unobserve(e.target)}},{rootMargin:'0px 0px -8% 0px'});
 for(const el of document.querySelectorAll('.reveal'))ro.observe(el);
-addEventListener('load',()=>{if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})});
+addEventListener('load',()=>{if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});fitEq();document.fonts&&document.fonts.ready.then(fitEq);setTimeout(fitEq,1200)});
+/* narrow screens: shrink display equations that are wider than their column (down to 64%), scroll only beyond that */
+function fitEq(){for(const d of document.querySelectorAll('.katex-display')){const k=d.querySelector('.katex');if(!k)continue;k.style.fontSize='';
+  const cw=d.clientWidth;if(!cw)continue;const sw=k.scrollWidth;if(sw>cw+1)k.style.fontSize=Math.max(.64,cw/sw*.99)*1.21+'em'}}
+let fq=0;addEventListener('resize',()=>{clearTimeout(fq);fq=setTimeout(fitEq,150)});
+document.addEventListener('toggle',e=>{if(e.target.tagName==='DETAILS'&&e.target.open)fitEq()},true);
 })();
 
 /* ---------- helpers (global namespace M) ---------- */

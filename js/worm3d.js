@@ -40,7 +40,7 @@ export function wormScene(host,data,{controls=true,autoRotate=true,neurites=true
   const cam=new THREE.PerspectiveCamera(32,1,1,6000);
   /* worm long axis (y) -> scene X; dorsoventral (z) -> scene Y; left-right (x) -> scene Z */
   const P=(x,y,z)=>[y-50,z-10,x];
-  const grp=new THREE.Group();scene.add(grp);
+  const root=new THREE.Group();scene.add(root);const grp=new THREE.Group();root.add(grp);
   /* neurites */
   const ns=segs.length/6,pos=new Float32Array(ns*6),col=new Float32Array(ns*6);
   let cc=meta.cells.map(c=>cssCol((CLS[c.c]||['mute'])[0]));
@@ -65,24 +65,35 @@ export function wormScene(host,data,{controls=true,autoRotate=true,neurites=true
   const edges=new THREE.LineSegments(eg,em);grp.add(edges);
   const ctr=new THREE.Box3().setFromBufferAttribute(pg.attributes.position).getCenter(new THREE.Vector3());grp.position.sub(ctr);
   cam.position.set(-120,240,760);
+  /* worm extent in its own frame: length along X, used to fit portrait screens */
+  const bx=new THREE.Box3().setFromBufferAttribute(lg.attributes.position);const half=bx.getSize(new THREE.Vector3()).multiplyScalar(.5);
   let ctl=null;
   if(controls){ctl=new OrbitControls(cam,renderer.domElement);ctl.enableDamping=true;ctl.autoRotate=autoRotate&&!matchMedia('(prefers-reduced-motion: reduce)').matches;ctl.autoRotateSpeed=.6;ctl.minDistance=60;ctl.maxDistance=2000}
   else{cam.lookAt(0,0,0)}
-  const size=()=>{const r=host.getBoundingClientRect();renderer.setSize(r.width,r.height,false);renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';cam.aspect=r.width/Math.max(1,r.height);cam.updateProjectionMatrix();pm.uniforms.sc.value=Math.min(1.4,Math.max(.6,r.height/600))*renderer.getPixelRatio()};
-  new ResizeObserver(size).observe(host);size();
+  let portrait=null;
+  /* portrait screens (phones): stand the worm upright, head at the top, and fit its whole length */
+  const orient=p=>{portrait=p;root.rotation.z=p?-Math.PI/2:0;
+    if(p){const t=Math.tan(THREE.MathUtils.degToRad(cam.fov/2)),w=Math.hypot(half.y,half.z);
+      const d=Math.max(half.x*1.06/t,w*1.35/(t*cam.aspect))+w;cam.position.set(0,0,d);if(ctl){ctl.target.set(0,0,0);ctl.maxDistance=Math.max(2000,d*1.6)}}
+    else cam.position.set(-120,240,760);
+    cam.lookAt(0,0,0);ctl&&ctl.update()};
+  const size=()=>{const r=host.getBoundingClientRect();if(!r.width||!r.height)return;renderer.setSize(r.width,r.height,false);renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';cam.aspect=r.width/Math.max(1,r.height);cam.updateProjectionMatrix();
+    const p=cam.aspect<.85;if(p!==portrait){orient(p);api&&api.onOrient&&api.onOrient(p)}pm.uniforms.sc.value=Math.min(1.4,Math.max(.6,r.height/600))*renderer.getPixelRatio()*(portrait?Math.min(2,cam.position.length()/800):1)};
+  let api=null;new ResizeObserver(size).observe(host);size();
   /* picking */
   const ray=new THREE.Raycaster();ray.params.Points.threshold=7;const mouse=new THREE.Vector2();
   let downXY=null;
   renderer.domElement.addEventListener('pointerdown',e=>{downXY=[e.clientX,e.clientY]});
   renderer.domElement.addEventListener('pointerup',e=>{if(!onPick||!downXY||Math.hypot(e.clientX-downXY[0],e.clientY-downXY[1])>5)return;const r=renderer.domElement.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mouse,cam);const h=ray.intersectObject(pts).filter(h=>svis[h.index]>.5);onPick(h.length?h[0].index:-1)});
-  const api={renderer,scene,cam,ctl,grp,lines,pts,
+  api={renderer,scene,cam,ctl,grp,root,lines,pts,
     setAct(a){sact.set(a);pg.attributes.act.needsUpdate=true},
     setVisible(f){for(let i=0;i<N;i++)svis[i]=f(i)?1:0;pg.attributes.vis.needsUpdate=true;
       for(let k=0;k<ns;k++){const v=svis[sc[k]];const c=cc[sc[k]];const m=v?1:.08;col.set([c.r*m,c.g*m,c.b*m,c.r*m,c.g*m,c.b*m],6*k)}lg.attributes.color.needsUpdate=true},
     showEdges(list){/* list of [i,j,type] type 0 chem out,1 chem in,2 gap */const p=new Float32Array(list.length*6),c=new Float32Array(list.length*6);const K=[cssCol('au'),cssCol('cy'),cssCol('gr')];
       list.forEach(([i,j,t],k)=>{p.set(sp.subarray(3*i,3*i+3),6*k);p.set(sp.subarray(3*j,3*j+3),6*k+3);const q=K[t];c.set([q.r,q.g,q.b,q.r,q.g,q.b],6*k)});
       eg.setAttribute('position',new THREE.BufferAttribute(p,3));eg.setAttribute('color',new THREE.BufferAttribute(c,3));eg.computeBoundingSphere()},
-    focus(i){if(!ctl)return;const v=new THREE.Vector3(sp[3*i],sp[3*i+1],sp[3*i+2]).add(grp.position);ctl.target.lerp(v,1)},
+    focus(i){if(!ctl)return;root.updateMatrixWorld(true);const v=new THREE.Vector3(sp[3*i],sp[3*i+1],sp[3*i+2]).applyMatrix4(grp.matrixWorld);ctl.target.lerp(v,1)},
+    get portrait(){return portrait},onOrient:null,
     setPalette(){cc=meta.cells.map(c=>cssCol((CLS[c.c]||['mute'])[0]));const dk=isDark();
       meta.cells.forEach((c,i)=>scol.set([cc[i].r,cc[i].g,cc[i].b],3*i));pg.attributes.color.needsUpdate=true;
       for(let k=0;k<ns;k++){const v=svis[sc[k]]?1:.08;const c=cc[sc[k]];col.set([c.r*v,c.g*v,c.b*v,c.r*v,c.g*v,c.b*v],6*k)}lg.attributes.color.needsUpdate=true;

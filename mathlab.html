@@ -113,7 +113,7 @@
   <div class="grid2">
     <div class="reveal">
       <p>Lorenz (1963) reduced a model of convection to three equations:</p>
-      <div class="eq">$$\dot x=\sigma(y-x),\quad\dot y=x(\rho-z)-y,\quad\dot z=xy-\beta z$$</div>
+      <div class="eq">$$\begin{aligned}\dot x&=\sigma(y-x)\\ \dot y&=x(\rho-z)-y\\ \dot z&=xy-\beta z\end{aligned}$$</div>
       <p>With \(\sigma=10\), \(\beta=8/3\), \(\rho=28\), every trajectory falls onto a butterfly-shaped attractor of zero volume (the flow contracts volumes at rate \(\nabla\cdot\mathbf f=-(\sigma+1+\beta)\)) on which motion is chaotic: two trajectories starting \(10^{-9}\) apart separate exponentially until they are as far apart as the attractor allows.</p>
       <div class="thm"><b>Definition (Lyapunov exponents).</b> For a perturbation \(\delta\mathbf x\) evolving under the linearised flow, \(\lambda=\lim_{t\to\infty}\frac1t\ln\frac{|\delta\mathbf x(t)|}{|\delta\mathbf x(0)|}\). Oseledets' theorem guarantees that, for almost every initial condition, these limits exist and take \(n\) values \(\lambda_1\ge\dots\ge\lambda_n\). A positive \(\lambda_1\) is the operational definition of chaos.</div>
       <p>For Lorenz, \(\lambda_1\approx0.906\), \(\lambda_2=0\) (the direction of the flow), \(\lambda_3\approx-14.57\). The Kaplan–Yorke dimension \(2+\lambda_1/|\lambda_3|\approx2.06\) says the attractor is a fractal slightly thicker than a surface.</p>
